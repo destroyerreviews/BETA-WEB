@@ -3255,6 +3255,83 @@ body.checkout-page {
   }
 }
 
+/* Phase 2A.2 · Block 4: home rhythm and section differentiation. */
+.home-page .field-proof {
+  padding-bottom: clamp(96px, 7.5vw, 112px);
+}
+
+.home-page .section-system {
+  padding-block: clamp(108px, 8.5vw, 128px);
+}
+
+.home-page .process-section {
+  padding-block: clamp(112px, 9vw, 132px);
+  background:
+    linear-gradient(180deg, rgba(7, 10, 22, 0.18), transparent 20%, transparent 80%, rgba(7, 10, 22, 0.18));
+}
+
+.home-page .process-heading {
+  max-width: 820px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.home-page .process-heading .eyebrow {
+  justify-content: center;
+}
+
+.home-page .process-heading .section-copy {
+  margin-inline: auto;
+}
+
+.home-page .section-method {
+  padding-block: clamp(92px, 7.5vw, 116px);
+  border-block: 1px solid rgba(117, 164, 255, 0.08);
+  background:
+    linear-gradient(90deg, rgba(37, 99, 255, 0.05), transparent 44%),
+    rgba(5, 8, 18, 0.24);
+}
+
+.home-page .method-layout {
+  grid-template-columns: minmax(0, 0.7fr) minmax(430px, 1.1fr);
+  gap: clamp(44px, 7vw, 96px);
+}
+
+@media (max-width: 1120px) {
+  .home-page .method-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 38px;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-page .field-proof {
+    padding-bottom: 78px;
+  }
+
+  .home-page .section-system,
+  .home-page .process-section {
+    padding-block: 88px;
+  }
+
+  .home-page .section-method {
+    padding-block: 80px 88px;
+  }
+
+  .home-page .process-heading {
+    margin-inline: 0;
+    text-align: left;
+  }
+
+  .home-page .process-heading .eyebrow {
+    justify-content: flex-start;
+  }
+
+  .home-page .process-heading .section-copy {
+    margin-inline: 0;
+  }
+}
+
 /* Phase 2A.2, block 3: clearer pack hierarchy and compact responsive cards. */
 .home-page .pricing-grid {
   width: min(calc(100% - 40px), 1240px);
