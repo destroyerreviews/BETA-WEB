@@ -43,11 +43,8 @@ const isGoogleMapsUrl = (value) => {
   }
 };
 
-/* ── Sliding pill indicator for active nav link ── */
-const getAssetScriptUrl = (fileName) => {
-  const currentScriptUrl = document.currentScript?.src || document.querySelector('script[src$="main.js"]')?.src;
-  return new URL(fileName, currentScriptUrl || `${window.location.origin}/js/main.js`).href;
-};
+const mainScriptUrl = document.currentScript.src;
+const getAssetScriptUrl = (fileName) => new URL(fileName, mainScriptUrl).href;
 
 const loadScriptOnce = (src, test) => {
   if (test?.()) return Promise.resolve();
@@ -114,7 +111,7 @@ let lenisFrame = null;
 let processTimelineFrame = null;
 let lenisLastActive = 0;
 let requestLenisFrame = () => {};
-let updateProcessTimeline = () => {};
+let updateProcessTimeline;
 let visibleMotionPanels = new Set(motionPanels);
 let visibleDepthLayers = new Set(depthLayers);
 let lastHeaderScrolled = null;
@@ -266,7 +263,7 @@ const requestScrollState = () => {
 };
 
 const requestProcessTimeline = () => {
-  if (processTimelineFrame || !processTimelineVisible) return;
+  if (!updateProcessTimeline || processTimelineFrame || !processTimelineVisible) return;
   processTimelineFrame = requestAnimationFrame(() => {
     processTimelineFrame = null;
     updateProcessTimeline();
@@ -351,482 +348,6 @@ const initNavigation = () => {
       scrollToTarget(target);
       history.pushState(null, "", href);
     });
-  });
-};
-
-const initTrialModal = () => {
-  const triggers = [...document.querySelectorAll("[data-trial-trigger]")];
-  const modal = document.querySelector("[data-trial-modal]");
-  const overlay = document.querySelector("[data-trial-overlay]");
-  const closeButtons = [...document.querySelectorAll("[data-trial-close]")];
-  let lastFocusedElement = null;
-  let closeTimer = null;
-  let activeStep = 1;
-  let activeAccount = "register";
-
-  if (!triggers.length || !modal || !overlay) return;
-
-  const steps = [...modal.querySelectorAll("[data-trial-step]")];
-  const progressItems = [...modal.querySelectorAll("[data-trial-progress]")];
-  const accountButtons = [...modal.querySelectorAll("[data-trial-account], [data-trial-account-switch]")];
-  const accountPanels = [...modal.querySelectorAll("[data-trial-account-panel]")];
-  const registerForm = modal.querySelector('[data-trial-account-panel="register"]');
-  const loginForm = modal.querySelector('[data-trial-account-panel="login"]');
-  const localForm = modal.querySelector("[data-trial-local-form]");
-  const teamWritesCheckbox = modal.querySelector("[data-trial-team-writes]");
-  const reviewTextarea = localForm?.elements?.reviewText;
-  const teamWritesHelp = modal.querySelector("[data-trial-team-help]");
-  const starButtons = [...modal.querySelectorAll("[data-trial-star]")];
-  const starInput = modal.querySelector("[data-trial-stars-input]");
-  const backButton = modal.querySelector("[data-trial-back]");
-  const doneButton = modal.querySelector("[data-trial-done]");
-  const forgotLink = modal.querySelector("[data-trial-forgot]");
-  const stepsWrapper = modal.querySelector(".trial-steps");
-  const accountStage = modal.querySelector("[data-trial-account-stage]");
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const transitionMs = 390;
-  const accountTransitionMs = 320;
-  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let stepTimer = null;
-  let accountTimer = null;
-
-  const getFocusableElements = () =>
-    [
-      ...modal.querySelectorAll(
-        'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      ),
-    ].filter((element) => {
-      const step = element.closest("[data-trial-step]");
-      const panel = element.closest("[data-trial-account-panel]");
-      return (!step || step.classList.contains("is-active")) && (!panel || panel.classList.contains("is-active"));
-    });
-
-  const focusFirstField = () => {
-    window.setTimeout(() => {
-      const firstFocusable = getFocusableElements()[0] || modal;
-      firstFocusable.focus?.({ preventScroll: true });
-    }, 70);
-  };
-
-  const getField = (form, name) => form?.elements?.[name] || null;
-
-  const getErrorNode = (form, name) =>
-    form?.querySelector(`[data-trial-error-for="${name}"]`) || modal.querySelector(`[data-trial-error-for="${name}"]`);
-
-  const setFieldError = (form, name, message) => {
-    const field = getField(form, name);
-    const error = getErrorNode(form, name);
-    const fieldShell = field?.closest(".trial-field") || field?.closest(".trial-check") || field?.closest(".trial-stars");
-    fieldShell?.classList.add("is-invalid");
-    if (error) error.textContent = message;
-  };
-
-  const clearFieldError = (form, name) => {
-    const field = getField(form, name);
-    const error = getErrorNode(form, name);
-    const fieldShell = field?.closest(".trial-field") || field?.closest(".trial-check") || field?.closest(".trial-stars");
-    fieldShell?.classList.remove("is-invalid");
-    if (error) error.textContent = "";
-  };
-
-  const clearFormErrors = (form) => {
-    if (!form) return;
-    form.querySelectorAll(".trial-field.is-invalid, .trial-check.is-invalid, .trial-stars.is-invalid").forEach((field) => field.classList.remove("is-invalid"));
-    form.querySelectorAll("[data-trial-error-for]").forEach((error) => {
-      error.textContent = "";
-    });
-  };
-
-  const updateProgress = (stepNumber) => {
-    progressItems.forEach((item) => {
-      const itemStep = Number(item.dataset.trialProgress);
-      item.classList.toggle("is-active", itemStep === stepNumber);
-      item.classList.toggle("is-complete", itemStep < stepNumber);
-    });
-  };
-
-  const measureHiddenElement = (element) => {
-    if (!element) return 0;
-    const wasMeasuring = element.classList.contains("is-measuring");
-    element.classList.add("is-measuring");
-    const height = element.offsetHeight;
-    if (!wasMeasuring) element.classList.remove("is-measuring");
-    return height;
-  };
-
-  const setStep = (stepNumber) => {
-    if (stepNumber === activeStep) {
-      steps.forEach((step) => {
-        const isActive = Number(step.dataset.trialStep) === stepNumber;
-        step.classList.toggle("is-active", isActive);
-        step.classList.remove("is-leaving");
-        step.setAttribute("aria-hidden", String(!isActive));
-      });
-      updateProgress(stepNumber);
-      focusFirstField();
-      return;
-    }
-
-    const previousStep = activeStep;
-    const currentStep = steps.find((step) => Number(step.dataset.trialStep) === previousStep);
-    const nextStep = steps.find((step) => Number(step.dataset.trialStep) === stepNumber);
-    if (!nextStep) return;
-
-    window.clearTimeout(stepTimer);
-    modal.dataset.trialDirection = stepNumber < previousStep ? "back" : "forward";
-    const currentHeight = currentStep?.offsetHeight || 0;
-    const nextHeight = measureHiddenElement(nextStep);
-    if (stepsWrapper) stepsWrapper.style.minHeight = `${Math.max(currentHeight, nextHeight)}px`;
-
-    steps.forEach((step) => step.classList.remove("is-leaving"));
-    if (currentStep && currentStep !== nextStep) {
-      currentStep.classList.add("is-leaving");
-      currentStep.classList.remove("is-active");
-      currentStep.setAttribute("aria-hidden", "true");
-    }
-
-    nextStep.classList.add("is-active");
-    nextStep.setAttribute("aria-hidden", "false");
-    activeStep = stepNumber;
-    updateProgress(stepNumber);
-
-    stepTimer = window.setTimeout(() => {
-      steps.forEach((step) => step.classList.remove("is-leaving", "is-measuring"));
-      if (stepsWrapper) stepsWrapper.style.minHeight = "";
-    }, transitionMs);
-
-    focusFirstField();
-  };
-
-  const setAccountMode = (mode) => {
-    if (mode === activeAccount) return;
-    const currentPanel = accountPanels.find((panel) => panel.dataset.trialAccountPanel === activeAccount);
-    const nextPanel = accountPanels.find((panel) => panel.dataset.trialAccountPanel === mode);
-    if (!nextPanel) return;
-
-    window.clearTimeout(accountTimer);
-    modal.dataset.trialAccountDirection = mode === "register" ? "back" : "forward";
-    if (accountStage) {
-      const currentHeight = currentPanel?.offsetHeight || 0;
-      const nextHeight = measureHiddenElement(nextPanel);
-      accountStage.style.minHeight = `${Math.max(currentHeight, nextHeight)}px`;
-    }
-
-    activeAccount = mode;
-    accountButtons.forEach((button) => {
-      const isActive = button.dataset.trialAccount === mode || button.dataset.trialAccountSwitch === mode;
-      button.classList.toggle("is-active", isActive);
-      if (button.hasAttribute("role")) button.setAttribute("aria-selected", String(isActive));
-    });
-    modal.style.setProperty("--trial-tab-x", mode === "login" ? "100%" : "0%");
-    accountPanels.forEach((panel) => {
-      const isActive = panel.dataset.trialAccountPanel === mode;
-      panel.classList.remove("is-leaving");
-      if (panel === currentPanel && currentPanel !== nextPanel) panel.classList.add("is-leaving");
-      panel.classList.toggle("is-active", isActive);
-      panel.setAttribute("aria-hidden", String(!isActive && panel !== currentPanel));
-    });
-    clearFormErrors(registerForm);
-    clearFormErrors(loginForm);
-    accountTimer = window.setTimeout(() => {
-      accountPanels.forEach((panel) => panel.classList.remove("is-leaving", "is-measuring"));
-      accountPanels.forEach((panel) => panel.setAttribute("aria-hidden", String(!panel.classList.contains("is-active"))));
-      if (accountStage) accountStage.style.minHeight = "";
-    }, accountTransitionMs);
-    focusFirstField();
-  };
-
-  const resetAccountMode = (mode = "register") => {
-    activeAccount = mode;
-    modal.dataset.trialAccountDirection = "forward";
-    modal.style.setProperty("--trial-tab-x", mode === "login" ? "100%" : "0%");
-    accountButtons.forEach((button) => {
-      const isActive = button.dataset.trialAccount === mode || button.dataset.trialAccountSwitch === mode;
-      button.classList.toggle("is-active", isActive);
-      if (button.hasAttribute("role")) button.setAttribute("aria-selected", String(isActive));
-    });
-    accountPanels.forEach((panel) => {
-      const isActive = panel.dataset.trialAccountPanel === mode;
-      panel.classList.toggle("is-active", isActive);
-      panel.classList.remove("is-leaving", "is-measuring");
-      panel.setAttribute("aria-hidden", String(!isActive));
-    });
-    if (accountStage) accountStage.style.minHeight = "";
-  };
-
-  const isRegisterReady = () => {
-    const name = getField(registerForm, "name")?.value.trim() || "";
-    const email = getField(registerForm, "email")?.value.trim() || "";
-    const password = getField(registerForm, "password")?.value || "";
-    const confirmPassword = getField(registerForm, "confirmPassword")?.value || "";
-    const terms = getField(registerForm, "terms")?.checked;
-    return Boolean(name && email && password && confirmPassword && terms);
-  };
-
-  const isLoginReady = () => {
-    const email = getField(loginForm, "email")?.value.trim() || "";
-    const password = getField(loginForm, "password")?.value || "";
-    return Boolean(email && password);
-  };
-
-  const isLocalReady = () => {
-    const mapsUrl = getField(localForm, "mapsUrl")?.value.trim() || "";
-    const reviewText = reviewTextarea?.value.trim() || "";
-    const stars = Number(starInput?.value || 0);
-    return Boolean(mapsUrl && (teamWritesCheckbox?.checked || reviewText) && [3, 4, 5].includes(stars));
-  };
-
-  const updateTrialSubmitStates = () => {
-    const buttonStates = [
-      [registerForm?.querySelector("[data-trial-submit]"), isRegisterReady()],
-      [loginForm?.querySelector("[data-trial-submit]"), isLoginReady()],
-      [localForm?.querySelector("[data-trial-submit]"), isLocalReady()],
-    ];
-
-    buttonStates.forEach(([button, isReady]) => {
-      if (!button || button.classList.contains("is-loading")) return;
-      button.disabled = !isReady;
-    });
-  };
-
-  const runWithLoading = (button, callback) => {
-    if (!button) {
-      callback();
-      updateTrialSubmitStates();
-      return;
-    }
-
-    button.classList.add("is-loading");
-    button.disabled = true;
-    window.setTimeout(() => {
-      callback();
-      button.classList.remove("is-loading");
-      updateTrialSubmitStates();
-    }, reducedMotionQuery.matches ? 0 : 180);
-  };
-
-  const setStarValue = (value) => {
-    const nextValue = [3, 4, 5].includes(Number(value)) ? String(value) : "5";
-    if (starInput) starInput.value = nextValue;
-    starButtons.forEach((button) => {
-      const isActive = button.dataset.trialStar === nextValue;
-      button.classList.toggle("is-active", isActive);
-      button.setAttribute("aria-checked", String(isActive));
-    });
-    clearFieldError(localForm, "stars");
-    updateTrialSubmitStates();
-  };
-
-  const updateReviewPreference = () => {
-    if (!teamWritesCheckbox || !reviewTextarea) return;
-    const field = reviewTextarea.closest(".trial-field");
-    const teamWrites = teamWritesCheckbox.checked;
-    reviewTextarea.disabled = teamWrites;
-    reviewTextarea.required = !teamWrites;
-    reviewTextarea.placeholder = teamWrites
-      ? "Prepararemos un texto natural según tu negocio."
-      : "Ejemplo: Buen trato, servicio rápido y atención profesional.";
-    field?.classList.toggle("is-disabled", teamWrites);
-    teamWritesHelp?.classList.toggle("is-visible", teamWrites);
-    if (teamWrites) {
-      reviewTextarea.value = "";
-      clearFieldError(localForm, "reviewText");
-    }
-    updateTrialSubmitStates();
-  };
-
-  const resetTrial = () => {
-    modal.querySelectorAll("form").forEach((form) => {
-      form.reset();
-      clearFormErrors(form);
-    });
-    resetAccountMode("register");
-    setStarValue("5");
-    updateReviewPreference();
-    setStep(1);
-    updateTrialSubmitStates();
-  };
-
-  const validateRegister = () => {
-    clearFormErrors(registerForm);
-    let isValid = true;
-    const name = getField(registerForm, "name")?.value.trim() || "";
-    const email = getField(registerForm, "email")?.value.trim() || "";
-    const password = getField(registerForm, "password")?.value || "";
-    const confirmPassword = getField(registerForm, "confirmPassword")?.value || "";
-    const terms = getField(registerForm, "terms")?.checked;
-
-    if (!name) {
-      setFieldError(registerForm, "name", "Introduce tu nombre.");
-      isValid = false;
-    }
-    if (!emailPattern.test(email)) {
-      setFieldError(registerForm, "email", "Introduce un email válido.");
-      isValid = false;
-    }
-    if (password.length < 8) {
-      setFieldError(registerForm, "password", "La contraseña debe tener al menos 8 caracteres.");
-      isValid = false;
-    }
-    if (confirmPassword !== password || !confirmPassword) {
-      setFieldError(registerForm, "confirmPassword", "Las contraseñas deben coincidir.");
-      isValid = false;
-    }
-    if (!terms) {
-      setFieldError(registerForm, "terms", "Debes aceptar los términos para continuar.");
-      isValid = false;
-    }
-
-    return isValid;
-  };
-
-  const validateLogin = () => {
-    clearFormErrors(loginForm);
-    let isValid = true;
-    const email = getField(loginForm, "email")?.value.trim() || "";
-    const password = getField(loginForm, "password")?.value || "";
-
-    if (!emailPattern.test(email)) {
-      setFieldError(loginForm, "email", "Introduce un email válido.");
-      isValid = false;
-    }
-    if (!password) {
-      setFieldError(loginForm, "password", "Introduce tu contraseña.");
-      isValid = false;
-    }
-
-    return isValid;
-  };
-
-  const validateLocal = () => {
-    clearFormErrors(localForm);
-    let isValid = true;
-    const mapsUrl = getField(localForm, "mapsUrl")?.value.trim() || "";
-    const reviewText = reviewTextarea?.value.trim() || "";
-    const stars = Number(starInput?.value || 0);
-
-    if (!mapsUrl) {
-      setFieldError(localForm, "mapsUrl", "Introduce el enlace de tu ficha de Google Maps.");
-      isValid = false;
-    } else if (!isGoogleMapsUrl(mapsUrl)) {
-      setFieldError(localForm, "mapsUrl", "Pega un enlace válido de Google Maps.");
-      isValid = false;
-    }
-    if (!teamWritesCheckbox?.checked && !reviewText) {
-      setFieldError(localForm, "reviewText", "Escribe una orientación o marca que lo redacte el equipo.");
-      isValid = false;
-    }
-    if (![3, 4, 5].includes(stars)) {
-      setFieldError(localForm, "stars", "Elige 3, 4 o 5 estrellas.");
-      isValid = false;
-    }
-
-    return isValid;
-  };
-
-  const openTrialModal = () => {
-    window.clearTimeout(closeTimer);
-    lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    closeMobileNav();
-    resetTrial();
-    modal.hidden = false;
-    overlay.hidden = false;
-    modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("trial-modal-is-open");
-    overlay.classList.add("is-visible");
-    modal.classList.add("is-open");
-    focusFirstField();
-  };
-
-  const closeTrialModal = () => {
-    overlay.classList.remove("is-visible");
-    modal.classList.remove("is-open");
-    modal.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("trial-modal-is-open");
-    closeTimer = window.setTimeout(() => {
-      if (!modal.classList.contains("is-open")) {
-        modal.hidden = true;
-        overlay.hidden = true;
-      }
-    }, 280);
-    lastFocusedElement?.focus?.({ preventScroll: true });
-  };
-
-  accountButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const mode = button.dataset.trialAccount || button.dataset.trialAccountSwitch;
-      if (mode) setAccountMode(mode);
-    });
-  });
-
-  registerForm?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (validateRegister()) runWithLoading(event.submitter, () => setStep(2));
-    updateTrialSubmitStates();
-  });
-
-  loginForm?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (validateLogin()) runWithLoading(event.submitter, () => setStep(2));
-    updateTrialSubmitStates();
-  });
-
-  localForm?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (validateLocal()) runWithLoading(event.submitter, () => setStep(3));
-    updateTrialSubmitStates();
-  });
-
-  modal.querySelectorAll("input, textarea").forEach((field) => {
-    field.addEventListener("input", () => {
-      const form = field.closest("form");
-      if (form && field.name) clearFieldError(form, field.name);
-      updateTrialSubmitStates();
-    });
-    field.addEventListener("change", updateTrialSubmitStates);
-  });
-
-  starButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      setStarValue(button.dataset.trialStar);
-    });
-  });
-
-  teamWritesCheckbox?.addEventListener("change", updateReviewPreference);
-  backButton?.addEventListener("click", () => setStep(1));
-  doneButton?.addEventListener("click", closeTrialModal);
-  forgotLink?.addEventListener("click", (event) => event.preventDefault());
-
-  triggers.forEach((trigger) => {
-    trigger.addEventListener("click", (event) => {
-      event.preventDefault();
-      openTrialModal();
-    });
-
-    trigger.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      openTrialModal();
-    });
-  });
-
-  closeButtons.forEach((button) => button.addEventListener("click", closeTrialModal));
-  overlay.addEventListener("click", closeTrialModal);
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && modal.classList.contains("is-open")) closeTrialModal();
-    if (event.key !== "Tab" || !modal.classList.contains("is-open")) return;
-    const focusableElements = getFocusableElements();
-    if (!focusableElements.length) return;
-    const first = focusableElements[0];
-    const last = focusableElements[focusableElements.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus({ preventScroll: true });
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus({ preventScroll: true });
-    }
   });
 };
 
@@ -1351,13 +872,12 @@ const initHeroRotatingWord = () => {
       transform: "none",
       opacity: "1",
       pointerEvents: "none",
-      whiteSpace: "nowrap",
+      whiteSpace: "pre",
     });
+    // With one word per line, max-content is the width of the widest word.
+    probe.textContent = words.join("\n");
     wordMask.appendChild(probe);
-    const widestWord = words.reduce((maximum, value) => {
-      probe.textContent = value;
-      return Math.max(maximum, probe.getBoundingClientRect().width);
-    }, 0);
+    const widestWord = probe.getBoundingClientRect().width;
     probe.remove();
     wordShell.style.setProperty("--rotating-word-width", `${Math.ceil(widestWord + 2)}px`);
     requestAnimationFrame(updateUnderline);
@@ -1509,7 +1029,11 @@ const initCounters = () => {
   document.querySelectorAll("[data-counter]").forEach((counter) => observer.observe(counter));
 };
 
-const formatMetricNumber = (value) => new Intl.NumberFormat("es-ES").format(value);
+let metricNumberFormatter;
+const formatMetricNumber = (value) => {
+  if (!metricNumberFormatter) metricNumberFormatter = new Intl.NumberFormat("es-ES");
+  return metricNumberFormatter.format(value);
+};
 
 const renderMetricNumber = (element, value) => {
   const suffix = element.dataset.suffix || "";
@@ -1559,37 +1083,36 @@ const ensureMetricReel = (element) => {
   element.dataset.reelReady = "true";
 };
 
-const setMetricReelValue = (element, value) => {
-  ensureMetricReel(element);
-
-  const target = Number(element.dataset.target || 0);
-  const digitCount = formatMetricNumber(target).replace(/\D/g, "").length;
-  const digits = String(Math.max(0, Math.round(value))).padStart(digitCount, "0").slice(-digitCount);
-
-  element.querySelectorAll(".metric-digit-track").forEach((track, index) => {
-    track.style.setProperty("--digit-y", `-${digits[index] || "0"}em`);
-  });
-
-  element.setAttribute("aria-label", `${formatMetricNumber(Math.round(value))}${element.dataset.suffix || ""}`);
-};
-
 const animateMetricCounter = (element) => {
   const target = Number(element.dataset.target || 0);
   const duration = 1700;
   const start = performance.now();
-  setMetricReelValue(element, 0);
+  ensureMetricReel(element);
+  const tracks = element.querySelectorAll(".metric-digit-track");
+  let lastValue;
+
+  const setValue = (value) => {
+    if (value === lastValue) return;
+    lastValue = value;
+    const digits = String(Math.max(0, Math.round(value))).padStart(tracks.length, "0").slice(-tracks.length);
+    tracks.forEach((track, index) => {
+      track.style.setProperty("--digit-y", `-${digits[index] || "0"}em`);
+    });
+    element.setAttribute("aria-label", `${formatMetricNumber(Math.round(value))}${element.dataset.suffix || ""}`);
+  };
+  setValue(0);
 
   const easeOutExpo = (progress) => (progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress));
 
   const update = (now) => {
     const progress = Math.min((now - start) / duration, 1);
     const current = Math.round(target * easeOutExpo(progress));
-    setMetricReelValue(element, current);
+    setValue(current);
 
     if (progress < 1) {
       requestAnimationFrame(update);
     } else {
-      setMetricReelValue(element, target);
+      setValue(target);
     }
   };
 
@@ -1878,7 +1401,7 @@ const updateScrollMotion = () => {
 };
 
 const requestScrollMotion = () => {
-  if (motionFrame || !canRunScrollMotion()) return;
+  if (motionFrame || !canRunScrollMotion() || (!visibleDepthLayers.size && !visibleMotionPanels.size)) return;
   motionFrame = requestAnimationFrame(updateScrollMotion);
 };
 
@@ -3367,322 +2890,6 @@ const initOrderConfirmation = () => {
   });
 };
 
-const initPersonalizacion = () => {
-  const root = document.querySelector("[data-personalizacion-page]");
-  if (!root) return;
-
-  const manualPanel = root.querySelector("[data-manual-panel]");
-  const reviewList = root.querySelector("[data-personalization-review-list]");
-  const form = root.querySelector("[data-personalization-form]");
-  const statusNodes = [...root.querySelectorAll("[data-personalization-status]")];
-  const reviewTotalNodes = [...root.querySelectorAll("[data-personalization-review-total], [data-personalization-summary-reviews]")];
-  const estimatedTotalNodes = [...root.querySelectorAll("[data-personalization-estimated-total]")];
-  const summaryTotalNode = root.querySelector("[data-personalization-summary-total]");
-  const summaryItems = root.querySelector("[data-personalization-summary-items]");
-  const packSubtotalNode = root.querySelector("[data-personalization-pack-subtotal]");
-  const extraBreakdownNode = root.querySelector("[data-personalization-extra-breakdown]");
-  const extraTotalNode = root.querySelector("[data-personalization-extra-total]");
-  const finalTotalNode = root.querySelector("[data-personalization-final-total]");
-  const mapsLink = root.querySelector("[data-personalization-maps]");
-  const noMapsNode = root.querySelector("[data-personalization-no-maps]");
-  let reviews = [];
-
-  const escapePersonalizationHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    "\"": "&quot;",
-    "'": "&#039;",
-  })[char]);
-
-  const readCheckoutDraft = () => ({});
-
-  const itemQuantity = (item) => Math.max(1, Number(item.quantity) || 1);
-  const itemUnitReviews = (item) => Math.max(1, Number(String(item.reviews || item.name || "1").match(/\d+/)?.[0]) || 1);
-  const draft = readCheckoutDraft();
-  if (draft.reviewMode !== "manual" || draft.personalizationPending !== true || !draft.orderId) {
-    window.location.replace(sitePath("checkout/"));
-    return;
-  }
-  const cart = Array.isArray(draft.cart) && draft.cart.length ? draft.cart : readStoredCart();
-  const reviewTotal = Number(draft.reviewTotal) || cart.reduce((total, item) => total + itemUnitReviews(item) * itemQuantity(item), 0);
-  const packSubtotal = Number.isFinite(Number(draft.baseTotal))
-    ? Number(draft.baseTotal)
-    : cart.reduce((total, item) => total + (Number(item.price) || 0) * itemQuantity(item), 0);
-  const personalizationCost = Number.isFinite(Number(draft.extraCost)) ? Number(draft.extraCost) : reviewTotal;
-  const estimatedTotal = Number.isFinite(Number(draft.total)) ? Number(draft.total) : packSubtotal + personalizationCost;
-  const customer = draft.customer || {};
-  const googleMaps = `${customer.googleMaps || customer.mapsUrl || ""}`.trim();
-
-  const packIcon = (item) => {
-    const id = item.id || "";
-    const safeId = ["ambar", "amatista", "diamante", "rubi"].includes(id) ? id : "diamante";
-    return sitePath(`assets/icons/packs/${safeId}.webp`);
-  };
-
-  const starLabel = (stars) => `${"&#9733;".repeat(stars)}${"&#9734;".repeat(5 - stars)}`;
-
-  const setStatus = (type, message) => {
-    statusNodes.forEach((node) => {
-      node.textContent = message;
-      node.dataset.state = type || "";
-    });
-  };
-
-  const setSubmitLoading = (submit, isLoading) => {
-    submit?.classList.toggle("is-loading", isLoading);
-    if (submit) submit.disabled = isLoading;
-  };
-
-  const ensureReviews = () => {
-    reviews = Array.from({ length: reviewTotal }, (_, index) => reviews[index] || { stars: 5, text: "", photos: [], error: "" });
-  };
-
-  const renderSummary = () => {
-    reviewTotalNodes.forEach((node) => {
-      node.textContent = String(reviewTotal);
-    });
-    estimatedTotalNodes.forEach((node) => {
-      node.textContent = formatCartPrice(estimatedTotal);
-    });
-
-    if (mapsLink && noMapsNode) {
-      mapsLink.hidden = !googleMaps;
-      noMapsNode.hidden = Boolean(googleMaps);
-      if (googleMaps) mapsLink.href = googleMaps;
-    }
-
-    if (summaryItems) {
-      summaryItems.innerHTML = cart.length ? cart.map((item) => {
-        const quantity = itemQuantity(item);
-        const price = Number(item.price) || 0;
-        const subtotal = price * quantity;
-        return `
-          <article class="checkout-summary-item">
-            <img src="${packIcon(item)}" alt="" loading="lazy" decoding="async" />
-            <div>
-              <strong>${escapePersonalizationHtml(item.name)}</strong>
-              <span>${escapePersonalizationHtml(item.reviews)} &middot; Cantidad ${quantity}</span>
-            </div>
-            <dl>
-              <div><dt>Precio del pack</dt><dd>${formatCartPrice(price)}</dd></div>
-              <div><dt>Subtotal</dt><dd>${formatCartPrice(subtotal)}</dd></div>
-            </dl>
-          </article>
-        `;
-      }).join("") : `<p class="personalization-muted">No hay packs guardados en esta sesión.</p>`;
-    }
-
-    if (summaryTotalNode) summaryTotalNode.textContent = formatCartPrice(estimatedTotal);
-    if (packSubtotalNode) packSubtotalNode.textContent = formatCartPrice(packSubtotal);
-    if (extraBreakdownNode) extraBreakdownNode.textContent = `${reviewTotal} ${reviewTotal === 1 ? "reseña" : "reseñas"} x 1 € · Pendiente de revisión`;
-    if (extraTotalNode) extraTotalNode.textContent = formatCartPrice(personalizationCost);
-    if (finalTotalNode) finalTotalNode.textContent = formatCartPrice(estimatedTotal);
-  };
-
-  const renderReviews = () => {
-    if (!reviewList) return;
-    ensureReviews();
-    if (!reviews.length) {
-      reviewList.innerHTML = `<p class="personalization-muted">No hay reseñas del pedido para personalizar.</p>`;
-      return;
-    }
-
-    reviewList.innerHTML = reviews.map((review, index) => `
-      <details class="review-accordion" data-personalization-review="${index}">
-        <summary>
-          <span>Reseña ${index + 1}</span>
-          <strong>${starLabel(review.stars)}</strong>
-        </summary>
-        <div class="review-accordion__body">
-          <label>
-            Contenido de la reseña
-            <textarea data-review-text="${index}" rows="4" placeholder="Escribe el contenido de esta reseña.">${escapePersonalizationHtml(review.text)}</textarea>
-          </label>
-          <div class="review-stars" role="group" aria-label="Estrellas para la reseña ${index + 1}">
-            ${[3, 4, 5].map((stars) => `
-              <button class="review-star-chip ${review.stars === stars ? "is-active" : ""}" type="button" data-review-stars="${stars}" data-review-index="${index}" aria-pressed="${review.stars === stars}">
-                <span>${starLabel(stars)}</span>
-                <b>${stars}</b>
-              </button>
-            `).join("")}
-          </div>
-          <div class="review-photo-uploader" data-photo-dropzone="${index}">
-            <div class="review-photo-uploader__head">
-              <span class="review-photo-uploader__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false"><path d="M4.75 7.25a2.5 2.5 0 0 1 2.5-2.5h9.5a2.5 2.5 0 0 1 2.5 2.5v9.5a2.5 2.5 0 0 1-2.5 2.5h-9.5a2.5 2.5 0 0 1-2.5-2.5z" /><path d="m7.25 16.25 3.25-3.15a1.25 1.25 0 0 1 1.7-.02l2.02 1.87" /><path d="m13.35 14.15 1.05-1.05a1.25 1.25 0 0 1 1.76 0l2.65 2.65" /><path d="M8.65 8.7h.01" /></svg>
-              </span>
-              <div>
-                <strong>Fotos de la reseña</strong>
-                <span>${review.photos.length}/3 fotos · JPG, PNG o WebP · máx. 5 MB</span>
-              </div>
-            </div>
-            <label class="review-photo-uploader__button ${review.photos.length >= 3 ? "is-disabled" : ""}" aria-disabled="${review.photos.length >= 3}">
-              Subir fotos
-              <input data-review-photos="${index}" type="file" accept="image/jpeg,image/png,image/webp" multiple ${review.photos.length >= 3 ? "disabled" : ""} />
-            </label>
-            ${review.error ? `<p class="review-photo-error">${escapePersonalizationHtml(review.error)}</p>` : ""}
-            ${review.photos.length ? `
-              <div class="review-photo-grid">
-                ${review.photos.map((photo, photoIndex) => `
-                  <figure class="review-photo-thumb">
-                    <img src="${photo.url}" alt="${escapePersonalizationHtml(photo.name)}" />
-                    <figcaption>${escapePersonalizationHtml(photo.name)}</figcaption>
-                    <button type="button" data-remove-photo="${photoIndex}" data-review-index="${index}" aria-label="Eliminar foto ${escapePersonalizationHtml(photo.name)}">
-                      <span class="review-photo-remove-icon" aria-hidden="true"></span>
-                    </button>
-                  </figure>
-                `).join("")}
-              </div>
-            ` : ""}
-          </div>
-        </div>
-      </details>
-    `).join("");
-  };
-
-  const validPhotoTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
-
-  const addReviewPhotos = (index, files) => {
-    if (!reviews[index]) return;
-    reviews[index].error = "";
-    const incoming = [...files].filter((file) => validPhotoTypes.has(file.type));
-    if (incoming.length !== files.length) {
-      reviews[index].error = "Solo puedes subir fotos JPG, PNG o WebP.";
-    }
-    if (reviews[index].photos.length + incoming.length > 3) {
-      reviews[index].error = "Puedes subir un máximo de 3 fotos por reseña.";
-      renderReviews();
-      const row = reviewList?.querySelector(`[data-personalization-review="${index}"]`);
-      if (row) row.open = true;
-      return;
-    }
-    incoming.forEach((file) => {
-      reviews[index].photos.push({
-        name: file.name,
-        size: file.size,
-        type: file.type,
-        url: URL.createObjectURL(file),
-      });
-    });
-    renderReviews();
-    const row = reviewList?.querySelector(`[data-personalization-review="${index}"]`);
-    if (row) row.open = true;
-  };
-
-  const validatePersonalization = () => {
-    ensureReviews();
-    const firstEmpty = reviews.findIndex((review) => !review.text.trim());
-    if (firstEmpty >= 0) {
-      setStatus("error", `Completa el contenido de la reseña ${firstEmpty + 1} antes de confirmar.`);
-      const row = reviewList?.querySelector(`[data-personalization-review="${firstEmpty}"]`);
-      if (row) row.open = true;
-      return false;
-    }
-    return true;
-  };
-
-  reviewList?.addEventListener("input", (event) => {
-    const textarea = event.target.closest("[data-review-text]");
-    if (!textarea) return;
-    const index = Number(textarea.dataset.reviewText);
-    if (reviews[index]) reviews[index].text = textarea.value;
-  });
-
-  reviewList?.addEventListener("click", (event) => {
-    const removeButton = event.target.closest("[data-remove-photo]");
-    if (removeButton) {
-      const index = Number(removeButton.dataset.reviewIndex);
-      const photoIndex = Number(removeButton.dataset.removePhoto);
-      const photo = reviews[index]?.photos?.[photoIndex];
-      if (photo?.url) URL.revokeObjectURL(photo.url);
-      reviews[index]?.photos?.splice(photoIndex, 1);
-      if (reviews[index]) reviews[index].error = "";
-      renderReviews();
-      const row = reviewList.querySelector(`[data-personalization-review="${index}"]`);
-      if (row) row.open = true;
-      return;
-    }
-
-    const button = event.target.closest("[data-review-stars]");
-    if (!button) return;
-    const index = Number(button.dataset.reviewIndex);
-    const stars = Number(button.dataset.reviewStars);
-    if (!reviews[index] || ![3, 4, 5].includes(stars)) return;
-    reviews[index].stars = stars;
-    renderReviews();
-    const row = reviewList.querySelector(`[data-personalization-review="${index}"]`);
-    if (row) row.open = true;
-  });
-
-  reviewList?.addEventListener("change", (event) => {
-    const input = event.target.closest("[data-review-photos]");
-    if (!input) return;
-    addReviewPhotos(Number(input.dataset.reviewPhotos), input.files || []);
-    input.value = "";
-  });
-
-  reviewList?.addEventListener("dragover", (event) => {
-    const dropzone = event.target.closest("[data-photo-dropzone]");
-    if (!dropzone) return;
-    event.preventDefault();
-    dropzone.classList.add("is-dragging");
-  });
-
-  reviewList?.addEventListener("dragleave", (event) => {
-    const dropzone = event.target.closest("[data-photo-dropzone]");
-    if (!dropzone || dropzone.contains(event.relatedTarget)) return;
-    dropzone.classList.remove("is-dragging");
-  });
-
-  reviewList?.addEventListener("drop", (event) => {
-    const dropzone = event.target.closest("[data-photo-dropzone]");
-    if (!dropzone) return;
-    event.preventDefault();
-    dropzone.classList.remove("is-dragging");
-    addReviewPhotos(Number(dropzone.dataset.photoDropzone), event.dataTransfer?.files || []);
-  });
-
-  form?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const submit = event.submitter?.closest("[data-personalization-submit]");
-    if (!validatePersonalization()) return;
-    setSubmitLoading(submit, true);
-    setStatus("", "Guardando personalización...");
-
-    const payload = {
-      mode: "manual",
-      cart,
-      reviewTotal,
-      googleMaps,
-      estimatedTotal,
-      manualReviews: reviews.map((review) => ({
-        stars: review.stars,
-        text: review.text.trim(),
-        photos: review.photos.map((photo) => ({
-          name: photo.name,
-          size: photo.size,
-          type: photo.type,
-        })),
-      })),
-      confirmedAt: new Date().toISOString(),
-    };
-
-    try {
-      void payload;
-      await new Promise((resolve) => window.setTimeout(resolve, prefersReducedMotion ? 0 : 420));
-      setStatus("success", "Personalización confirmada correctamente.");
-    } catch {
-      setStatus("error", "No hemos podido guardar los datos ahora. Inténtalo de nuevo en unos segundos.");
-    } finally {
-      setSubmitLoading(submit, false);
-    }
-  });
-
-  renderSummary();
-  renderReviews();
-};
-
 const initPersonalizacionPersisted = () => {
   const root = document.querySelector("[data-personalizacion-page]");
   if (!root) return;
@@ -4833,87 +4040,10 @@ const initAuthForms = () => {
   });
 };
 
-const initLegacySessionNav = () => {
-  const authContainers = [...document.querySelectorAll(".nav-auth, .mobile-menu")];
-  if (!authContainers.length) return;
-
-  const mainScriptUrl = document.querySelector('script[src$="main.js"]')?.src || `${window.location.origin}/js/main.js`;
-  const indexUrl = new URL("../index.html", mainScriptUrl).href;
-  const authLinks = [...document.querySelectorAll(".nav-login, .nav-register, .mobile-register, .mobile-menu a")]
-    .filter((link) => {
-      const href = link.getAttribute("href") || "";
-      return link.matches(".nav-login, .nav-register, .mobile-register") || /(^|\/)(login|register)(\.html|\/)?$/.test(href);
-    });
-
-  const createLogoutButton = (variant) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `auth-logout-button auth-logout-button--${variant}`;
-    button.setAttribute("aria-label", "Cerrar sesión");
-    button.title = "Cerrar sesión";
-    button.hidden = true;
-    button.innerHTML = `
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M10.8 5.6H7.2a2 2 0 0 0-2 2v8.8a2 2 0 0 0 2 2h3.6" />
-        <path d="M14.3 8.4 18 12l-3.7 3.6" />
-        <path d="M17.7 12H10" />
-      </svg>
-    `;
-    button.addEventListener("click", async () => {
-      button.disabled = true;
-      button.classList.add("is-loading");
-      const result = await window.DestroyerAuth?.signOut?.();
-      button.classList.remove("is-loading");
-      button.disabled = false;
-      if (result?.ok === false) return;
-      setResolvedSessionNavState(null);
-      window.location.href = indexUrl;
-    });
-    return button;
-  };
-
-  const desktopLogout = createLogoutButton("desktop");
-  const mobileLogout = createLogoutButton("mobile");
-  document.querySelector(".nav-auth")?.appendChild(desktopLogout);
-  document.querySelector(".mobile-menu")?.appendChild(mobileLogout);
-
-  const renderSessionNavState = (session) => {
-    const isLoggedIn = Boolean(session);
-    authLinks.forEach((link) => {
-      link.hidden = isLoggedIn;
-      link.setAttribute("aria-hidden", String(isLoggedIn));
-    });
-    [desktopLogout, mobileLogout].forEach((button) => {
-      button.hidden = !isLoggedIn;
-    });
-  };
-
-  const setResolvedSessionNavState = (session) => {
-    currentAuthSession = session;
-    hasResolvedAuthSession = true;
-    renderSessionNavState(session);
-  };
-
-  renderSessionNavState(currentAuthSession);
-
-  getCurrentAuthSession()
-    .then((session) => {
-      setResolvedSessionNavState(session);
-      return ensureAuthScripts();
-    })
-    .then((auth) => {
-      auth?.onSessionChange?.(setResolvedSessionNavState);
-    })
-    .catch(() => {
-      setResolvedSessionNavState(null);
-    });
-};
-
 const initAccountSessionNav = () => {
   const authContainers = [...document.querySelectorAll(".nav-auth, .mobile-menu")];
   if (!authContainers.length) return;
 
-  const mainScriptUrl = document.querySelector('script[src$="main.js"]')?.src || `${window.location.origin}/js/main.js`;
   const indexUrl = new URL("../index.html", mainScriptUrl).href;
   const profileUrl = new URL("../perfil.html", mainScriptUrl).href;
   const panelUrl = new URL("../panel.html", mainScriptUrl).href;
@@ -5219,10 +4349,12 @@ const initPhoneTime = () => {
   };
 
   updateTime();
-  scheduleNextMinute();
+  if (!document.hidden) scheduleNextMinute();
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) {
+    if (document.hidden) {
+      window.clearTimeout(phoneTimeTimer);
+    } else {
       updateTime();
       scheduleNextMinute();
     }
