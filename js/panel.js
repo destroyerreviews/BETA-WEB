@@ -48,9 +48,10 @@
     user: null,
     profile: null,
     orders: [],
-    items: [],
-    reviews: [],
-    media: [],
+    itemsByOrder: new Map(),
+    reviewsByOrder: new Map(),
+    mediaByReview: new Map(),
+    reviewsInProcess: 0,
     trial: null,
     activeOrderId: "",
     activePanelTab: window.location.hash.toLowerCase() === "#panel-support" ? "support" : "orders",
@@ -312,9 +313,19 @@
     if (errorState) errorState.hidden = nextState !== "error";
   };
 
-  const itemsForOrder = (orderId) => state.items.filter((item) => item.order_id === orderId);
-  const reviewsForOrder = (orderId) => state.reviews.filter((review) => review.order_id === orderId);
-  const mediaForReview = (reviewId) => state.media.filter((item) => item.order_review_id === reviewId);
+  const groupById = (rows, key) => {
+    const groups = new Map();
+    rows.forEach((row) => {
+      const id = row[key];
+      if (!groups.has(id)) groups.set(id, []);
+      groups.get(id).push(row);
+    });
+    return groups;
+  };
+
+  const itemsForOrder = (orderId) => state.itemsByOrder.get(orderId) || [];
+  const reviewsForOrder = (orderId) => state.reviewsByOrder.get(orderId) || [];
+  const mediaForReview = (reviewId) => state.mediaByReview.get(reviewId) || [];
 
   const packItemsForOrder = (orderId) => itemsForOrder(orderId).filter((item) => item.pack_slug !== "personalizacion-resenas");
 
@@ -408,7 +419,7 @@
   const renderSummary = () => {
     setStat("orders", state.orders.length);
     setStat("pendingOrders", state.orders.filter((order) => pendingOrderStatuses.has(order.status)).length);
-    setStat("reviewsInProcess", state.reviews.filter((review) => inProcessReviewStatuses.has(review.status)).length);
+    setStat("reviewsInProcess", state.reviewsInProcess);
     setStat("completedOrders", state.orders.filter((order) => order.status === "completed").length);
 
     const metadata = state.user?.user_metadata || {};
@@ -1334,8 +1345,11 @@
     updateWhatsappLinks();
   };
 
-  const fetchPanelData = async () => {
+  let latestPanelLoad = 0;
+
+  const fetchPanelData = async (loadId) => {
     const session = await auth()?.getSession?.();
+    if (loadId !== latestPanelLoad) return;
     const nextUser = session?.user || null;
     if (state.user?.id !== nextUser?.id) {
       state.supportThreads = [];
@@ -1377,6 +1391,7 @@
         .order("created_at", { ascending: false }),
     ]);
 
+    if (loadId !== latestPanelLoad) return;
     if (profileResult.error) throw profileResult.error;
     if (trialResult.error) throw trialResult.error;
     if (ordersResult.error) throw ordersResult.error;
@@ -1387,9 +1402,10 @@
 
     const orderIds = state.orders.map((order) => order.id).filter(Boolean);
     if (!orderIds.length) {
-      state.items = [];
-      state.reviews = [];
-      state.media = [];
+      state.itemsByOrder.clear();
+      state.reviewsByOrder.clear();
+      state.mediaByReview.clear();
+      state.reviewsInProcess = 0;
       renderPanel();
       setVisibleState("shell");
       activatePanelTab(window.location.hash.toLowerCase() === "#panel-support" ? "support" : state.activePanelTab);
@@ -1417,13 +1433,16 @@
         .order("created_at", { ascending: true }),
     ]);
 
+    if (loadId !== latestPanelLoad) return;
     if (itemsResult.error) throw itemsResult.error;
     if (reviewsResult.error) throw reviewsResult.error;
     if (mediaResult.error) throw mediaResult.error;
 
-    state.items = itemsResult.data || [];
-    state.reviews = reviewsResult.data || [];
-    state.media = mediaResult.data || [];
+    const reviews = reviewsResult.data || [];
+    state.itemsByOrder = groupById(itemsResult.data || [], "order_id");
+    state.reviewsByOrder = groupById(reviews, "order_id");
+    state.mediaByReview = groupById(mediaResult.data || [], "order_review_id");
+    state.reviewsInProcess = reviews.filter((review) => inProcessReviewStatuses.has(review.status)).length;
 
     renderPanel();
     setVisibleState("shell");
@@ -1432,11 +1451,12 @@
   };
 
   const init = async () => {
+    const loadId = ++latestPanelLoad;
     setVisibleState("loading");
     try {
-      await fetchPanelData();
+      await fetchPanelData(loadId);
     } catch {
-      setVisibleState("error");
+      if (loadId === latestPanelLoad) setVisibleState("error");
     }
   };
 
