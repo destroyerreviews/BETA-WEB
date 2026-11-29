@@ -421,11 +421,9 @@
     .slice(0, 180)
     .trim() || "archivo";
 
-  const getReviewMedia = (reviewId) => adminState.media
-    .filter((media) => media.order_review_id === reviewId)
-    .filter(isSupportedMedia);
+  const getReviewMedia = (reviewId) => adminState.media.filter((media) => media.order_review_id === reviewId && isSupportedMedia(media));
 
-  const hasReviewMedia = (review) => getReviewMedia(review?.id).length > 0;
+  const hasReviewMedia = (review) => adminState.media.some((media) => media.order_review_id === review?.id && isSupportedMedia(media));
 
   const getReviewMediaContainer = () => {
     if (reviewDialog?.open) return reviewDialogBody;
@@ -1019,12 +1017,15 @@
   };
 
   const getReviewMediaCounts = (review) => {
-    const media = Array.isArray(review?.media) ? review.media.filter(isSupportedMedia) : [];
-    return {
-      images: media.filter(isImageMedia).length,
-      videos: media.filter(isVideoMedia).length,
-      total: media.length,
-    };
+    let images = 0;
+    let videos = 0;
+    if (Array.isArray(review?.media)) {
+      review.media.forEach((media) => {
+        if (isImageMedia(media)) images++;
+        else if (isVideoMedia(media)) videos++;
+      });
+    }
+    return { images, videos, total: images + videos };
   };
 
   const buildReviewsViewModel = () => {

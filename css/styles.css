@@ -601,23 +601,6 @@ textarea:focus-visible {
 
 /* ── Super Professional Navbar ── */
 
-body.trial-promo-hidden .site-header,
-body.checkout-page .site-header,
-.site-header.trial-promo-is-hidden {
-  --promo-height: 0px;
-  height: 76px;
-}
-
-body.trial-promo-hidden .promo-bar,
-body.checkout-page .promo-bar,
-.site-header.trial-promo-is-hidden .promo-bar {
-  display: none;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-100%);
-}
-
 body.trial-promo-hidden .liquid-nav,
 body.checkout-page .liquid-nav,
 .site-header.trial-promo-is-hidden .liquid-nav {
@@ -839,20 +822,6 @@ body.checkout-page .liquid-nav,
 @keyframes chartDraw {
   to {
     stroke-dashoffset: 0;
-  }
-}
-
-@keyframes starReveal {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.72);
-    filter: blur(5px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
   }
 }
 
@@ -2409,29 +2378,6 @@ body.checkout-page {
     radial-gradient(ellipse at 22% 30%, rgba(88, 166, 255, 0.08), transparent 44%),
     radial-gradient(ellipse at 50% 72%, rgba(23, 59, 255, 0.06), transparent 52%),
     #030303;
-}
-
-.checkout-page a[href],
-.checkout-page button:not(:disabled),
-.checkout-page summary,
-.checkout-page [role="button"],
-.checkout-page .review-mode-card,
-.checkout-page .review-star-chip,
-.checkout-page .checkout-pay-button:not(:disabled),
-.checkout-page .mobile-cart-link,
-.checkout-page .cart-button,
-.checkout-page .nav-mobile-toggle,
-.checkout-page [data-personalization-mode],
-.checkout-page [data-review-stars],
-.checkout-page [data-team-stars],
-.checkout-page [data-payment-submit]:not(:disabled),
-.checkout-page [data-personalization-submit]:not(:disabled) {
-  cursor: pointer !important;
-}
-
-.checkout-page button:disabled,
-.checkout-page [aria-disabled="true"] {
-  cursor: not-allowed !important;
 }
 
 .profile-page {
@@ -5833,12 +5779,6 @@ body.trial-modal-is-open .whatsapp-float {
   font-weight: 750;
 }
 
-.trial-field .trial-field__help {
-  min-height: 0;
-  color: rgba(183, 204, 255, 0.72);
-  line-height: 1.35;
-}
-
 .trial-check {
   display: inline-flex;
   align-items: flex-start;
@@ -6016,17 +5956,6 @@ body.trial-modal-is-open .whatsapp-float {
   }
 }
 
-@keyframes trialSuccessPop {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.82);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 .trial-modal {
   width: min(840px, calc(100vw - 34px));
   max-height: min(85dvh, 760px);
@@ -6062,10 +5991,6 @@ body.trial-modal-is-open .whatsapp-float {
     rgba(6, 10, 24, 0.8);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-}
-
-.trial-modal__top {
-  min-height: 28px;
 }
 
 .trial-progress {
@@ -6516,41 +6441,13 @@ body.trial-modal-is-open .whatsapp-float {
   margin-top: 11px;
 }
 
-.trial-form-grid {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px 10px;
-}
-
-.trial-account-form .trial-field {
-  grid-column: span 3;
-}
-
-[data-trial-account-panel="register"] .trial-field:nth-child(1),
-[data-trial-account-panel="register"] .trial-field:nth-child(2),
-[data-trial-account-panel="register"] .trial-field:nth-child(3) {
-  grid-column: span 2;
-}
-
-[data-trial-account-panel="register"] .trial-field--wide {
-  grid-column: span 3;
-}
-
 .trial-local-form .trial-field,
 .trial-local-form .trial-field--wide {
   grid-column: 1 / -1;
 }
 
-.trial-field {
-  gap: 5px;
-}
-
 .trial-field span {
   font-size: 11.5px;
-}
-
-.trial-field input {
-  height: 40px;
-  padding: 0 13px;
 }
 
 .trial-field textarea {
@@ -6579,39 +6476,9 @@ body.trial-modal-is-open .whatsapp-float {
   font-size: 12px;
 }
 
-.trial-check__box {
-  width: 17px;
-  height: 17px;
-  border-radius: 5px;
-}
-
 .trial-check__box::after {
   left: 4px;
   top: 2px;
-}
-
-.trial-check-help {
-  display: block;
-  max-height: 0;
-  margin: 0 0 0 27px;
-  overflow: hidden;
-  color: rgba(183, 204, 255, 0.72);
-  font-size: 11.5px;
-  line-height: 1.3;
-  opacity: 0;
-  transform: translateY(-3px);
-  transition:
-    max-height 220ms ease,
-    margin 220ms ease,
-    opacity 180ms ease,
-    transform 220ms ease;
-}
-
-.trial-check-help.is-visible {
-  max-height: 32px;
-  margin-bottom: 2px;
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .trial-submit {
@@ -6920,10 +6787,6 @@ body.trial-modal-is-open .whatsapp-float {
   margin-top: 1px;
 }
 
-.trial-account-stage {
-  margin-top: 8px;
-}
-
 .trial-field input,
 .trial-field textarea {
   border-color: rgba(255, 255, 255, 0.092);
@@ -7105,11 +6968,6 @@ body.cart-is-open .whatsapp-float {
 }
 
 /* Client support tickets */
-.panel-tab-panel[data-panel-panel="support"] {
-  min-height: 0;
-  align-content: initial;
-}
-
 .panel-support-module,
 .panel-support-inbox,
 .panel-support-detail,
@@ -7595,10 +7453,6 @@ body.cart-is-open .whatsapp-float {
   max-height: min(90dvh, 760px);
   display: flex;
   flex-direction: column;
-}
-
-.panel-support-compose[hidden] {
-  display: none !important;
 }
 
 .panel-support-compose .panel-support-modal__header {
@@ -15434,34 +15288,6 @@ body.is-page-hidden *::after {
   }
 }
 
-@keyframes rotatingWordIn {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(105%);
-  }
-
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
-  }
-}
-
-@keyframes rotatingWordOut {
-  from {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
-  }
-
-  to {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(-80%);
-  }
-}
-
 @keyframes announcementSheen {
   0%,
   48% {
@@ -15495,17 +15321,6 @@ body.is-page-hidden *::after {
 @keyframes livePulse {
   to {
     box-shadow: 0 0 0 12px rgba(23, 59, 255, 0);
-  }
-}
-
-@keyframes cellIdle {
-  0%,
-  100% {
-    filter: brightness(1);
-  }
-
-  50% {
-    filter: brightness(1.35);
   }
 }
 
