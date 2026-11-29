@@ -872,12 +872,13 @@ const initHeroRotatingWord = () => {
       transform: "none",
       opacity: "1",
       pointerEvents: "none",
-      whiteSpace: "pre",
+      whiteSpace: "nowrap",
     });
-    // With one word per line, max-content is the width of the widest word.
-    probe.textContent = words.join("\n");
     wordMask.appendChild(probe);
-    const widestWord = probe.getBoundingClientRect().width;
+    const widestWord = words.reduce((maximum, value) => {
+      probe.textContent = value;
+      return Math.max(maximum, probe.getBoundingClientRect().width);
+    }, 0);
     probe.remove();
     wordShell.style.setProperty("--rotating-word-width", `${Math.ceil(widestWord + 2)}px`);
     requestAnimationFrame(updateUnderline);
