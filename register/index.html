@@ -12,7 +12,7 @@
     <meta name="theme-color" content="#030303" />
     <link rel="icon" type="image/png" href="../assets/brand/favicon.png" />
     <link rel="stylesheet" href="../css/styles.css?v=cart-ui-1" />
-    <link rel="stylesheet" href="../css/auth-view.css?v=1" />
+    <link rel="stylesheet" href="../css/auth-view.css?v=2" />
   </head>
   <body class="auth-page auth-page--register">
     <div class="cursor-aura" aria-hidden="true" data-cursor-aura></div>
@@ -105,9 +105,9 @@
       <section class="account-layout" aria-labelledby="register-title">
 
         <aside class="account-intro">
-          <p class="eyebrow">CREA TU CUENTA</p>
-          <h1 id="register-title">Empieza con tu panel</h1>
-          <p>
+          <p class="eyebrow hero-badge"><svg aria-hidden="true" focusable="false" width="16" height="16"><use href="../assets/icons/ui.svg#shield"/></svg>CREA TU CUENTA</p>
+          <h1 class="section-title" id="register-title">Empieza con <span>tu panel</span></h1>
+          <p class="section-copy">
             Guarda tus pedidos, recibe soporte y sigue el progreso de tus reseñas desde un espacio privado.
           </p>
           <div class="account-preview">
@@ -194,7 +194,7 @@
             </label>
             <p class="auth-error" id="register-terms-error" data-error-for="terms"></p>
 
-            <button class="auth-submit" type="submit" disabled>
+            <button class="button button-primary auth-submit" type="submit" disabled>
               <span data-submit-text>Crear cuenta</span>
               <i aria-hidden="true"></i>
             </button>
