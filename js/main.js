@@ -1662,7 +1662,6 @@ const initCart = () => {
   const drawerNotice = document.querySelector("[data-cart-notice]");
   const addButtons = [...document.querySelectorAll("[data-add-cart]")];
   const whatsappNumber = "34603826428";
-  const removeAnimationMs = 320;
   let cart = [];
   let hasInvalidCartItems = false;
   let toastTimer = null;
@@ -1802,11 +1801,11 @@ const initCart = () => {
     hasInvalidCartItems = storedCart.hasInvalidItems;
   };
 
-  const saveCart = () => {
+  const saveCart = ({ preserveItems = false } = {}) => {
     cart = cart.map((item) => ({ slug: item.slug, quantity: Math.max(1, Number(item.quantity) || 1) }));
     hasInvalidCartItems = false;
     localStorage.setItem(cartStorageKey, JSON.stringify(cart));
-    window.dispatchEvent(new CustomEvent("destroyer:cart-updated", { detail: { cart } }));
+    window.dispatchEvent(new CustomEvent("destroyer:cart-updated", { detail: { cart, preserveItems } }));
   };
 
   const formatPrice = (cents) => formatCartPrice((Number(cents) || 0) / 100);
@@ -1816,10 +1815,10 @@ const initCart = () => {
     return total + (Number(catalogItem?.unit_price_cents) || 0) * (item.quantity || 1);
   }, 0);
   const packVisuals = {
-    ambar: { image: "assets/icons/packs/ambar.svg", color: "#f59e0b", label: "Ámbar" },
-    amatista: { image: "assets/icons/packs/amatista.svg", color: "#a855f7", label: "Amatista" },
-    diamante: { image: "assets/icons/packs/diamante.svg", color: "#58a6ff", label: "Diamante" },
-    rubi: { image: "assets/icons/packs/rubi.svg", color: "#fb4d6d", label: "Rubí" },
+    ambar: { image: "assets/icons/packs/ambar.webp", color: "#f59e0b", label: "Ámbar" },
+    amatista: { image: "assets/icons/packs/amatista.webp", color: "#a855f7", label: "Amatista" },
+    diamante: { image: "assets/icons/packs/diamante.webp", color: "#58a6ff", label: "Diamante" },
+    rubi: { image: "assets/icons/packs/rubi.webp", color: "#fb4d6d", label: "Rubí" },
   };
 
   const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({
@@ -1833,7 +1832,7 @@ const initCart = () => {
   const getPackVisual = (item) => {
     const catalogItem = getCartCatalogItem(item.slug);
     const visual = packVisuals[item.slug] || {
-      image: "assets/icons/packs/diamante.svg",
+      image: "assets/icons/packs/diamante.webp",
       color: "#58a6ff",
       label: catalogItem?.display_name || "Pack",
     };
@@ -1850,7 +1849,7 @@ const initCart = () => {
     checkoutNode.removeAttribute("rel");
   };
 
-  const renderCart = () => {
+  const renderCart = ({ preserveItems = false } = {}) => {
     const count = hasInvalidCartItems ? 0 : cartCount();
     countNodes.forEach((node) => {
       node.textContent = String(count);
@@ -1860,11 +1859,12 @@ const initCart = () => {
     toggles.forEach((toggle) => toggle.setAttribute("aria-expanded", drawer.classList.contains("is-open") ? "true" : "false"));
 
     const hasItems = !hasInvalidCartItems && cart.length > 0;
-    if (emptyNode) emptyNode.hidden = hasItems || hasInvalidCartItems;
-    if (summaryNode) summaryNode.hidden = !hasItems;
+    const showItems = hasItems || (preserveItems && itemsNode?.querySelector(".is-removing"));
+    if (emptyNode) emptyNode.hidden = showItems || hasInvalidCartItems;
+    if (summaryNode) summaryNode.hidden = !showItems;
     if (totalNode) totalNode.textContent = formatPrice(cartTotal());
 
-    if (itemsNode) {
+    if (itemsNode && !preserveItems) {
       if (hasInvalidCartItems) {
         itemsNode.innerHTML = `
           <div class="cart-empty">
@@ -1887,35 +1887,30 @@ const initCart = () => {
         const maxQuantity = Math.max(1, Number(catalogItem?.max_quantity_per_order) || 1);
         const visual = getPackVisual(item);
         return `
-        <article class="cart-item" style="--pack-accent: ${visual.color};" data-cart-item="${escapedId}">
-          <div class="cart-item__icon" aria-hidden="true">
-            <img src="${visual.image}" alt="" loading="lazy" decoding="async" />
-          </div>
-          <div class="cart-item__meta">
-            <span class="cart-item__badge">${escapeHtml(reviewLabel)}</span>
-            <h3>${escapedName}</h3>
-            <div class="cart-quantity" aria-label="Cantidad de ${escapedName}">
-              <button class="cart-quantity__button" type="button" aria-label="Reducir cantidad de ${escapedName}" data-cart-quantity="decrease" data-cart-id="${escapedId}" ${quantity === 1 ? "disabled" : ""}>&minus;</button>
-              <span class="cart-quantity__value" aria-live="polite">${quantity}</span>
-              <button class="cart-quantity__button" type="button" aria-label="Aumentar cantidad de ${escapedName}" data-cart-quantity="increase" data-cart-id="${escapedId}" ${quantity >= maxQuantity ? "disabled" : ""}>+</button>
+        <div class="cart-item-row">
+          <article class="cart-item" style="--pack-accent: ${visual.color};" data-cart-item="${escapedId}">
+            <div class="cart-item__icon" aria-hidden="true">
+              <img src="${visual.image}" alt="" loading="lazy" decoding="async" />
             </div>
-          </div>
-          <div class="cart-item__side">
-            <strong>${formatPrice((Number(catalogItem?.unit_price_cents) || 0) * quantity)}</strong>
-            <button class="cart-item__remove" type="button" aria-label="Eliminar ${escapedName}" data-remove-cart="${escapedId}">
-              <svg class="cart-trash" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <g class="cart-trash__lid">
-                  <path d="M8.5 6.4h7" />
-                  <path d="M10.2 6.4l.55-1.45h2.5l.55 1.45" />
-                </g>
-                <path d="M6.8 8.4h10.4" />
-                <path d="M8.2 8.4l.65 9.25a2 2 0 0 0 2 1.85h2.3a2 2 0 0 0 2-1.85l.65-9.25" />
-                <path d="M10.7 11.15v5.1" />
-                <path d="M13.3 11.15v5.1" />
-              </svg>
-            </button>
-          </div>
-        </article>
+            <div class="cart-item__meta">
+              <span class="cart-item__badge">${escapeHtml(reviewLabel)}</span>
+              <h3>${escapedName}</h3>
+              <div class="cart-quantity" aria-label="Cantidad de ${escapedName}">
+                <button class="cart-quantity__button" type="button" aria-label="Reducir cantidad de ${escapedName}" data-cart-quantity="decrease" data-cart-id="${escapedId}" ${quantity === 1 ? "disabled" : ""}>&minus;</button>
+                <span class="cart-quantity__value" aria-live="polite">${quantity}</span>
+                <button class="cart-quantity__button" type="button" aria-label="Aumentar cantidad de ${escapedName}" data-cart-quantity="increase" data-cart-id="${escapedId}" ${quantity >= maxQuantity ? "disabled" : ""}>+</button>
+              </div>
+            </div>
+            <div class="cart-item__side">
+              <strong>${formatPrice((Number(catalogItem?.unit_price_cents) || 0) * quantity)}</strong>
+              <button class="cart-item__remove" type="button" aria-label="Eliminar ${escapedName}" data-remove-cart="${escapedId}">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M4.5 6.5h15m-10.75 0V5A1.75 1.75 0 0 1 10.5 3.25h3A1.75 1.75 0 0 1 15.25 5v1.5M6.5 6.5l.85 11.65a2.75 2.75 0 0 0 2.74 2.6h3.82a2.75 2.75 0 0 0 2.74-2.6L17.5 6.5M10 10.5v5.75m4-5.75v5.75" />
+                </svg>
+              </button>
+            </div>
+          </article>
+        </div>
       `;
       }).join("");
     }
@@ -2087,15 +2082,30 @@ const initCart = () => {
 
     const removeButton = event.target.closest("[data-remove-cart]");
     if (!removeButton) return;
-    const itemNode = removeButton.closest(".cart-item");
-    if (!itemNode || itemNode.classList.contains("is-removing")) return;
-    itemNode.style.setProperty("--cart-item-height", `${itemNode.offsetHeight}px`);
-    itemNode.classList.add("is-removing");
-    window.setTimeout(() => {
-      cart = cart.filter((item) => item.slug !== removeButton.dataset.removeCart);
-      saveCart();
-      renderCart();
-    }, removeAnimationMs);
+    const row = removeButton.closest(".cart-item-row");
+    const slug = removeButton.dataset.removeCart;
+    if (!row || row.inert || !cart.some((item) => item.slug === slug)) return;
+
+    if (row.contains(document.activeElement)) {
+      const nextButton = row.nextElementSibling?.querySelector("[data-remove-cart]");
+      const previousButton = row.previousElementSibling?.querySelector("[data-remove-cart]");
+      const focusTarget = [nextButton, previousButton].find((button) => button && !button.closest("[inert]"))
+        || drawer.querySelector("[data-cart-close]");
+      focusTarget?.focus({ preventScroll: true });
+    }
+
+    row.style.setProperty("--cart-row-height", `${row.offsetHeight}px`);
+    row.inert = true;
+    row.classList.add("is-removing");
+    cart = cart.filter((item) => item.slug !== slug);
+    saveCart({ preserveItems: true });
+
+    // Keep the outgoing row in the grid until its collapse finishes.
+    const collapse = row.getAnimations().map((animation) => animation.finished);
+    Promise.allSettled(collapse).then(() => {
+      row.remove();
+      renderCart({ preserveItems: true });
+    });
   });
 
   toggles.forEach((button) => button.addEventListener("click", () => {
@@ -2164,11 +2174,11 @@ const initCart = () => {
   readCart();
   renderCart();
 
-  window.addEventListener("destroyer:cart-updated", () => {
+  window.addEventListener("destroyer:cart-updated", (event) => {
     readCart();
-    renderCart();
+    renderCart({ preserveItems: event.detail?.preserveItems });
   });
-  window.addEventListener("destroyer:checkout-catalog-loaded", renderCart);
+  window.addEventListener("destroyer:checkout-catalog-loaded", () => renderCart());
 
   if (new URLSearchParams(window.location.search).get("accountRequired") === "checkout") {
     const cleanUrl = `${window.location.pathname}${window.location.hash}`;
@@ -2281,7 +2291,7 @@ const initCheckout = () => {
   const formatCents = (cents) => formatCartPrice((Number(cents) || 0) / 100);
   const packIcon = (item) => {
     const safeId = ["ambar", "amatista", "diamante", "rubi"].includes(item.slug) ? item.slug : "diamante";
-    return sitePath(`assets/icons/packs/${safeId}.svg`);
+    return sitePath(`assets/icons/packs/${safeId}.webp`);
   };
 
   const setStatus = (type, message) => {
@@ -2980,7 +2990,7 @@ const initPersonalizacionPersisted = () => {
   const packIcon = (item) => {
     const id = item.pack_slug || "";
     const safeId = ["ambar", "amatista", "diamante", "rubi"].includes(id) ? id : "diamante";
-    return sitePath(`assets/icons/packs/${safeId}.svg`);
+    return sitePath(`assets/icons/packs/${safeId}.webp`);
   };
 
   const setSubmitLoading = (submit, isLoading) => {
