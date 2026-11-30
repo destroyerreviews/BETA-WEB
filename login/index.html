@@ -12,6 +12,7 @@
     <meta name="theme-color" content="#030303" />
     <link rel="icon" type="image/png" href="../assets/brand/favicon.png" />
     <link rel="stylesheet" href="../css/styles.css?v=cart-ui-1" />
+    <link rel="stylesheet" href="../css/auth-view.css?v=1" />
   </head>
   <body class="auth-page auth-page--login">
     <div class="cursor-aura" aria-hidden="true" data-cursor-aura></div>
@@ -100,51 +101,28 @@
     </aside>
     <div class="cart-toast" role="status" aria-live="polite" data-cart-toast hidden></div>
 
-<main class="auth-shell">
-      <section class="auth-stage" aria-labelledby="login-title">
-        <div class="auth-background" aria-hidden="true"></div>
+    <main id="account-view">
+      <section class="account-layout" aria-labelledby="login-title">
 
-        <aside class="auth-copy reveal">
+        <aside class="account-intro">
           <p class="eyebrow">PANEL PRIVADO</p>
           <h1 id="login-title">Tu panel de reseñas en tiempo real</h1>
           <p>
             Accede para ver tus reseñas publicadas, el estado de tus packs y el progreso de cada pedido desde un panel privado.
           </p>
-          <div class="auth-console auth-dashboard-preview" aria-hidden="true">
-            <div class="auth-dashboard__top">
-              <span>Panel de seguimiento</span>
-              <strong>Pedido activo</strong>
-            </div>
-            <div class="auth-dashboard__metrics">
-              <div>
-                <strong>12</strong>
-                <span>publicadas</span>
-              </div>
-              <div>
-                <strong>5</strong>
-                <span>en proceso</span>
-              </div>
-            </div>
-            <div class="auth-dashboard__progress">
-              <div>
-                <span>Progreso del pedido</span>
-                <strong>71%</strong>
-              </div>
-              <i></i>
-            </div>
-            <div class="auth-dashboard__activity">
-              <span>Reseña publicada · hace 12 min</span>
-              <span>Nueva reseña en revisión</span>
-            </div>
+          <div class="account-preview">
+            <div class="preview-heading"><strong><svg aria-hidden="true" focusable="false" width="18" height="18"><use href="../assets/icons/ui.svg#overview"/></svg>Panel de seguimiento</strong><span>Pedido activo</span></div>
+            <div class="preview-metrics"><div><b>12</b> publicadas</div><div><b>5</b> en proceso</div></div>
+            <div class="preview-progress"><span>Progreso del pedido</span><strong>71%</strong><progress value="71" max="100" aria-label="Progreso del pedido">71%</progress></div>
+            <ul class="preview-activity"><li>Reseña publicada · hace 12 min</li><li>Nueva reseña en revisión</li></ul>
           </div>
         </aside>
 
-        <section class="auth-card reveal" aria-label="Formulario de inicio de sesión">
-          <div class="auth-card__header">
+        <section class="account-form-card" aria-label="Formulario de inicio de sesión">
+          <div class="account-form-heading">
             <a class="brand-logo auth-brand" href="../index.html" aria-label="Destroyer Reviews">
               <img src="../assets/brand/logo-mayusculas-sin-fondo.png" alt="Destroyer Reviews" class="brand-logo-img brand-logo--auth" width="1495" height="350" loading="eager" decoding="async" />
             </a>
-            <p class="eyebrow">ACCESO AL PANEL</p>
             <h2>Iniciar sesión</h2>
             <p>Continúa con tu panel privado de reputación local.</p>
           </div>
@@ -173,8 +151,8 @@
           <form class="auth-form" data-auth-form data-auth-mode="login" novalidate>
             <div class="auth-field auth-field--email" data-auth-field>
               <label for="login-email">Email</label>
-              <input id="login-email" name="email" type="email" autocomplete="email" placeholder="tu@email.com" required />
-              <p class="auth-error" data-error-for="email"></p>
+              <input id="login-email" name="email" type="email" autocomplete="email" placeholder="tu@email.com" required aria-describedby="login-email-error" />
+              <p class="auth-error" id="login-email-error" data-error-for="email"></p>
             </div>
 
             <div class="auth-field auth-field--password" data-auth-field>
@@ -183,10 +161,10 @@
                 <a href="../login.html">¿Has olvidado tu contraseña?</a>
               </div>
               <div class="auth-password-control">
-                <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres" required minlength="8" />
+                <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres" required minlength="8" aria-describedby="login-password-error" />
                 <button type="button" data-password-toggle aria-label="Mostrar contraseña">Ver</button>
               </div>
-              <p class="auth-error" data-error-for="password"></p>
+              <p class="auth-error" id="login-password-error" data-error-for="password"></p>
             </div>
 
             <label class="auth-check">
@@ -195,12 +173,11 @@
               <span>Recordarme</span>
             </label>
 
-            <p class="auth-status" aria-live="polite" data-auth-status></p>
-
             <button class="auth-submit" type="submit" disabled>
               <span data-submit-text>Iniciar sesión</span>
               <i aria-hidden="true"></i>
             </button>
+            <p class="auth-status" aria-live="polite" data-auth-status></p>
           </form>
 
           <p class="auth-switch">¿Aún no tienes cuenta? <a href="../register.html">Crear cuenta</a></p>
@@ -212,6 +189,6 @@
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="../js/supabase-config.js"></script>
     <script defer src="../js/auth.js"></script>
-    <script defer src="../js/main.js?v=cart-ui-1"></script>
+    <script defer src="../js/main.js?v=auth-view-1"></script>
   </body>
 </html>

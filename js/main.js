@@ -13,10 +13,6 @@ const navSectionLinks = navLinks.filter((link) => {
 const navSections = navSectionLinks.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
 const motionPanels = [...document.querySelectorAll("[data-motion-panel]")];
 const depthLayers = [...document.querySelectorAll("[data-depth]")];
-const authShell = document.querySelector(".auth-shell");
-const authBackground = document.querySelector(".auth-background");
-const authCard = document.querySelector(".auth-card");
-const authConsole = document.querySelector(".auth-console");
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 const scrollMotionQuery = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 900px)");
@@ -107,7 +103,6 @@ const updateNavPill = () => {};
 
 let lenis;
 let motionFrame = null;
-let authMotionFrame = null;
 let navSectionPositions = [];
 let scrollStateFrame = null;
 let lenisFrame = null;
@@ -260,7 +255,7 @@ const requestScrollState = () => {
     scrollStateFrame = null;
     setHeaderState();
     requestScrollMotion();
-    requestAuthMotion();
+
     requestProcessTimeline();
   });
 };
@@ -1407,25 +1402,6 @@ const updateScrollMotion = () => {
 const requestScrollMotion = () => {
   if (motionFrame || !canRunScrollMotion() || (!visibleDepthLayers.size && !visibleMotionPanels.size)) return;
   motionFrame = requestAnimationFrame(updateScrollMotion);
-};
-
-const updateAuthMotion = () => {
-  authMotionFrame = null;
-  if (prefersReducedMotion || !authShell) return;
-
-  const y = window.scrollY;
-  const velocity = lenis?.velocity || 0;
-  authShell.style.setProperty("--auth-bg-y", `${clamp(y * 0.035 + velocity * 1.4, -18, 28)}px`);
-  authShell.style.setProperty("--auth-card-y", `${clamp(y * -0.012 + velocity * 1.2, -8, 8)}px`);
-  authShell.style.setProperty("--auth-console-y", `${clamp(y * 0.018 - velocity, -8, 8)}px`);
-  authBackground?.style.setProperty("--auth-bg-shift", `${clamp(y * 0.02, 0, 18)}px`);
-  authCard?.style.setProperty("--auth-card-y", `${clamp(y * -0.012 + velocity * 1.2, -8, 8)}px`);
-  authConsole?.style.setProperty("--auth-console-y", `${clamp(y * 0.018 - velocity, -8, 8)}px`);
-};
-
-const requestAuthMotion = () => {
-  if (authMotionFrame || prefersReducedMotion || !authShell) return;
-  authMotionFrame = requestAnimationFrame(updateAuthMotion);
 };
 
 const initPlanSwitch = () => {
@@ -3850,23 +3826,6 @@ const initWhatsappFloat = () => {
 };
 
 const initAuthForms = () => {
-  if (authShell) {
-    window.setTimeout(() => {
-      document.body.classList.add("auth-ready");
-    }, prefersReducedMotion ? 0 : 820);
-  }
-
-  document.querySelectorAll(".auth-switch a").forEach((link) => {
-    link.addEventListener("click", (event) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target) return;
-      event.preventDefault();
-      document.body.classList.add("auth-is-leaving");
-      window.setTimeout(() => {
-        window.location.href = link.href;
-      }, prefersReducedMotion ? 0 : 260);
-    });
-  });
-
   document.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
     const input = toggle.closest(".auth-password-control")?.querySelector("input");
     if (!input) return;
@@ -3883,14 +3842,10 @@ const initAuthForms = () => {
 
     toggle.addEventListener("click", () => {
       const showPassword = input.type === "password";
-      control?.classList.add("is-revealing");
-      window.setTimeout(() => {
-        input.type = showPassword ? "text" : "password";
-        control?.classList.toggle("is-visible", showPassword);
-        toggle.classList.toggle("is-visible", showPassword);
-        toggle.setAttribute("aria-label", showPassword ? "Ocultar contraseña" : "Mostrar contraseña");
-      }, 210);
-      window.setTimeout(() => control?.classList.remove("is-revealing"), 430);
+      input.type = showPassword ? "text" : "password";
+      control?.classList.toggle("is-visible", showPassword);
+      toggle.classList.toggle("is-visible", showPassword);
+      toggle.setAttribute("aria-label", showPassword ? "Ocultar contraseña" : "Mostrar contraseña");
     });
   });
 
@@ -3899,6 +3854,7 @@ const initAuthForms = () => {
     const submit = form.querySelector(".auth-submit");
     const submitText = form.querySelector("[data-submit-text]");
     const status = form.querySelector("[data-auth-status]");
+    const visitedFields = new Set();
     let wasValid = false;
 
     const setError = (name, message) => {
@@ -3906,6 +3862,7 @@ const initAuthForms = () => {
       const field = input?.closest("[data-auth-field]") || input?.closest(".auth-check");
       const error = form.querySelector(`[data-error-for="${name}"]`);
       if (field) field.classList.toggle("is-invalid", Boolean(message));
+      if (input) input.setAttribute("aria-invalid", String(Boolean(message)));
       if (error) error.textContent = message || "";
     };
 
@@ -3931,14 +3888,10 @@ const initAuthForms = () => {
 
       Object.entries(errors).forEach(([name, message]) => {
         if (message) valid = false;
-        if (showErrors) setError(name, message);
+        setError(name, showErrors || visitedFields.has(name) ? message : "");
       });
 
-      if (!showErrors) {
-        Object.keys(errors).forEach((name) => setError(name, ""));
-      }
-
-      if (submit) submit.disabled = !valid;
+      if (submit) submit.disabled = !valid || submit.classList.contains("is-loading");
       form.querySelectorAll(".auth-field").forEach((field) => {
         const input = field.querySelector("input");
         if (!input || input.type === "checkbox") return;
@@ -3961,7 +3914,12 @@ const initAuthForms = () => {
       };
 
       input.addEventListener("focus", () => field?.classList.add("is-focused"));
-      input.addEventListener("blur", () => field?.classList.remove("is-focused"));
+      input.addEventListener("blur", () => {
+        field?.classList.remove("is-focused");
+        if (submit?.classList.contains("is-loading")) return;
+        visitedFields.add(input.name);
+        validate();
+      });
       input.addEventListener("input", () => {
         syncFieldState();
         field?.classList.add("is-typing");
@@ -3980,6 +3938,7 @@ const initAuthForms = () => {
     });
 
     form.addEventListener("change", () => validate());
+    form.addEventListener("reset", () => visitedFields.clear());
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -4024,7 +3983,7 @@ const initAuthForms = () => {
 
       if (!result.ok) {
         validate();
-        if (result.field) setError(result.field, result.message);
+        if (result.field) setError(result.field, "Revisa este campo.");
         status.textContent = result.message;
         status.className = "auth-status is-error";
         return;
@@ -4378,7 +4337,7 @@ const initPerfDebug = () => {
   window.setInterval(() => {
     console.info("[perf]", {
       lenisFrameActive: Boolean(lenisFrame),
-      scrollFrameActive: Boolean(scrollStateFrame || motionFrame || authMotionFrame),
+      scrollFrameActive: Boolean(scrollStateFrame || motionFrame),
       visibleDepthLayers: visibleDepthLayers.size,
       visibleMotionPanels: visibleMotionPanels.size,
       pausedAnimations: document.querySelectorAll(".is-paused, .is-animation-paused").length,
@@ -4421,7 +4380,7 @@ const init = () => {
   refreshNavSectionPositions();
   setHeaderState();
   updateScrollMotion();
-  updateAuthMotion();
+
   initLenis();
 
   window.addEventListener("scroll", () => {
@@ -4431,7 +4390,7 @@ const init = () => {
     refreshNavSectionPositions();
     if (canRunScrollMotion()) requestScrollMotion();
     else resetScrollMotion();
-    requestAuthMotion();
+
     requestProcessTimeline();
   }, { passive: true });
 
