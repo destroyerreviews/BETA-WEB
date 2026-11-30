@@ -12,7 +12,7 @@
     <meta name="theme-color" content="#030303" />
     <link rel="icon" type="image/png" href="assets/brand/favicon.png" />
     <link rel="stylesheet" href="css/styles.css?v=cart-ui-1" />
-    <link rel="stylesheet" href="css/auth-view.css?v=1" />
+    <link rel="stylesheet" href="css/auth-view.css?v=2" />
   </head>
   <body class="auth-page auth-page--login">
     <div class="cursor-aura" aria-hidden="true" data-cursor-aura></div>
@@ -105,9 +105,9 @@
       <section class="account-layout" aria-labelledby="login-title">
 
         <aside class="account-intro">
-          <p class="eyebrow">PANEL PRIVADO</p>
-          <h1 id="login-title">Tu panel de reseñas en tiempo real</h1>
-          <p>
+          <p class="eyebrow hero-badge"><svg aria-hidden="true" focusable="false" width="16" height="16"><use href="assets/icons/ui.svg#shield"/></svg>PANEL PRIVADO</p>
+          <h1 class="section-title" id="login-title">Tu panel de reseñas <span>en tiempo real</span></h1>
+          <p class="section-copy">
             Accede para ver tus reseñas publicadas, el estado de tus packs y el progreso de cada pedido desde un panel privado.
           </p>
           <div class="account-preview">
@@ -173,7 +173,7 @@
               <span>Recordarme</span>
             </label>
 
-            <button class="auth-submit" type="submit" disabled>
+            <button class="button button-primary auth-submit" type="submit" disabled>
               <span data-submit-text>Iniciar sesión</span>
               <i aria-hidden="true"></i>
             </button>
