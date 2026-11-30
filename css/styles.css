@@ -10632,18 +10632,23 @@ body.cart-is-open .whatsapp-float {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
-.layer-icon {
-  width: 48px;
-  height: 48px;
-  display: grid;
+.layer-icon,
+.method-icon,
+.process-card__top i,
+.contact-trust-icon,
+.sector-orb {
+  display: inline-grid;
   place-items: center;
-  border: 1px solid rgba(125, 165, 255, 0.28);
-  border-radius: 14px;
-  color: #b4c8ff;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(125, 165, 255, 0.14), transparent 58%),
-    rgba(37, 99, 255, 0.085);
-  transition: color 260ms ease, border-color 260ms ease, box-shadow 260ms ease, transform 260ms ease;
+  border: 1px solid rgba(145, 175, 255, 0.24);
+  border-radius: 28%;
+  background: rgba(88, 131, 232, 0.09);
+  color: #c2d5ff;
+  transition: border-color 180ms ease, color 180ms ease;
+}
+
+.layer-icon {
+  width: 44px;
+  height: 44px;
 }
 
 .layer-icon svg {
@@ -10656,16 +10661,10 @@ body.cart-is-open .whatsapp-float {
   stroke-linejoin: round;
 }
 
-.trust-layer:nth-child(2) .layer-icon svg {
-  fill: currentColor;
-  stroke-width: 1.35;
-}
 
 .trust-layer:hover .layer-icon {
   color: #edf3ff;
-  border-color: rgba(125, 165, 255, 0.68);
-  box-shadow: 0 0 38px rgba(37, 99, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  transform: translateY(-2px);
+  border-color: rgba(145, 175, 255, 0.48);
 }
 
 .trust-layer strong {
@@ -11027,24 +11026,8 @@ body.cart-is-open .whatsapp-float {
 }
 
 .process-card__top i {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 15px;
-  color: rgba(210, 222, 255, 0.84);
-  border: 1px solid rgba(125, 165, 255, 0.18);
-  background:
-    radial-gradient(circle at 50% 0%, rgba(117, 164, 255, 0.13), transparent 62%),
-    rgba(255, 255, 255, 0.045);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    0 12px 28px rgba(0, 0, 0, 0.18);
-  transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 260ms ease,
-    border-color 260ms ease,
-    box-shadow 260ms ease;
+  width: 40px;
+  height: 40px;
 }
 
 .process-card svg {
@@ -11117,13 +11100,8 @@ body.cart-is-open .whatsapp-float {
 
 .process-step.is-active .process-card__top i,
 .process-step.is-hovered .process-card__top i {
-  color: #fff;
-  border-color: rgba(117, 164, 255, 0.36);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 14px 30px rgba(0, 0, 0, 0.24),
-    0 0 28px rgba(37, 99, 255, 0.18);
-  transform: translateY(-2px) scale(1.02);
+  color: #edf3ff;
+  border-color: rgba(145, 175, 255, 0.48);
 }
 
 @media (max-width: 900px) {
@@ -11473,19 +11451,8 @@ body.cart-is-open .whatsapp-float {
 }
 
 .method-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid rgba(117, 164, 255, 0.16);
-  border-radius: 14px;
-  color: rgba(198, 216, 255, 0.86);
-  background: rgba(255, 255, 255, 0.035);
-  transition:
-    color 220ms ease,
-    border-color 220ms ease,
-    box-shadow 220ms ease,
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  width: 40px;
+  height: 40px;
 }
 
 .method-icon svg {
@@ -11547,10 +11514,8 @@ body.cart-is-open .whatsapp-float {
 }
 
 .method-card:hover .method-icon {
-  color: #fff;
-  border-color: rgba(117, 164, 255, 0.38);
-  box-shadow: 0 0 20px rgba(37, 99, 255, 0.14);
-  transform: translateY(-1px);
+  color: #edf3ff;
+  border-color: rgba(145, 175, 255, 0.48);
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 981px) {
@@ -12160,25 +12125,12 @@ body.cart-is-open .whatsapp-float {
   outline: 0;
   box-shadow: none;
   mix-blend-mode: normal;
-  transition:
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 280ms ease;
-  filter:
-    drop-shadow(0 14px 24px rgba(0, 0, 0, 0.42))
-    drop-shadow(0 0 22px rgba(37, 99, 255, 0.14));
+  transition: transform 180ms var(--ease-out);
 }
 
-.price-card.featured .pack-gem {
-  filter:
-    drop-shadow(0 14px 24px rgba(0, 0, 0, 0.42))
-    drop-shadow(0 0 22px rgba(37, 99, 255, 0.22));
-}
-
-.price-card:hover .pack-gem {
-  transform: translateY(-2px) scale(1.035);
-  filter:
-    drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5))
-    drop-shadow(0 0 28px rgba(37, 99, 255, 0.22));
+.price-card:hover .pack-gem,
+.price-card:focus-within .pack-gem {
+  transform: translateY(-1px);
 }
 
 .price-card h3 {
@@ -12630,64 +12582,14 @@ body.is-page-hidden *::after {
 }
 
 .sector-orb {
-  position: relative;
-  width: 58px;
-  height: 58px;
-  flex: 0 0 58px;
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.64), transparent 12%),
-    radial-gradient(circle at 68% 70%, rgba(45, 91, 255, 0.52), transparent 34%),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(37, 99, 255, 0.12)),
-    rgba(7, 11, 24, 0.82);
-  border: 1px solid rgba(139, 180, 255, 0.28);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 0 34px rgba(37, 99, 255, 0.18);
-  overflow: hidden;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
 }
 
-.sector-orb::before,
-.sector-orb::after,
-.sector-orb span {
-  content: "";
-  position: absolute;
-  border-radius: 999px;
-  border: 1px solid rgba(185, 207, 255, 0.2);
-}
-
-.sector-orb::before {
-  inset: 12px;
-}
-
-.sector-orb::after {
-  inset: 22px 12px 12px 22px;
-  background: rgba(68, 128, 255, 0.24);
-}
-
-.sector-orb span {
-  left: 13px;
-  top: 15px;
-  width: 14px;
-  height: 14px;
-  background: rgba(235, 242, 255, 0.68);
-  box-shadow: 18px 18px 0 rgba(68, 128, 255, 0.36);
-}
-
-.sector-orb--clinic {
-  border-radius: 999px;
-}
-
-.sector-orb--beauty {
-  border-radius: 20px 20px 28px 14px;
-}
-
-.sector-orb--service {
-  border-radius: 16px;
-}
-
-.sector-orb--new {
-  border-radius: 24px 16px 24px 16px;
+.sector-orb svg {
+  width: 24px;
+  height: 24px;
 }
 
 .sector-card-copy {
@@ -12873,29 +12775,11 @@ body.is-page-hidden *::after {
 }
 
 .contact-trust-icon {
-  position: relative;
   width: 28px;
   height: 28px;
   margin-top: 2px;
-  border: 1px solid rgba(143, 180, 255, 0.4);
-  border-radius: 999px;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(23, 59, 255, 0.3), transparent 54%),
-    rgba(255, 255, 255, 0.035);
-  box-shadow: 0 0 26px rgba(23, 59, 255, 0.18);
 }
 
-.contact-trust-icon::after {
-  content: "";
-  position: absolute;
-  left: 9px;
-  top: 7px;
-  width: 7px;
-  height: 11px;
-  border-right: 1.5px solid #dbe7ff;
-  border-bottom: 1.5px solid #dbe7ff;
-  transform: rotate(42deg);
-}
 
 .contact-trust-item h3 {
   margin: 0;
@@ -16844,12 +16728,6 @@ body.is-page-hidden *::after {
   opacity: 1;
 }
 
-.price-card:hover .pack-gem,
-.price-card:focus-within .pack-gem {
-  filter:
-    drop-shadow(0 0 16px rgba(117, 164, 255, 0.38))
-    drop-shadow(0 0 30px rgba(37, 99, 255, 0.16));
-}
 
 .process-card,
 .testimonial-card,

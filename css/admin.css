@@ -643,8 +643,9 @@ a:focus-visible {
   place-items: center;
   flex: 0 0 auto;
   border-radius: 7px;
-  color: #9ba9c5;
-  background: rgba(255, 255, 255, 0.035);
+  color: #b6c7e7;
+  border: 1px solid rgba(145, 175, 255, 0.16);
+  background: rgba(88, 131, 232, 0.07);
 }
 
 .admin-nav-item.is-active .admin-nav-icon {

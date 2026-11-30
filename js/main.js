@@ -44,6 +44,9 @@ const isGoogleMapsUrl = (value) => {
 };
 
 const mainScriptUrl = document.currentScript.src;
+const uiIconSprite = new URL("../assets/icons/ui.svg", mainScriptUrl).href;
+const renderUiIcon = (name) =>
+  `<svg width="1em" height="1em" aria-hidden="true" focusable="false"><use href="${uiIconSprite}#${name}"/></svg>`;
 const getAssetScriptUrl = (fileName) => new URL(fileName, mainScriptUrl).href;
 
 const loadScriptOnce = (src, test) => {
@@ -495,7 +498,7 @@ const initFreeTrialModal = () => {
     modal.innerHTML = `
       <div class="trial-modal__glow" aria-hidden="true"></div>
       <button class="trial-modal__close" type="button" aria-label="Cerrar" data-trial-close>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        ${renderUiIcon("close")}
       </button>
       <div class="free-trial-content">
         <p class="free-trial-eyebrow">PRUEBA GRATUITA</p>
@@ -553,7 +556,7 @@ const initFreeTrialModal = () => {
   const renderSuccess = () => {
     renderShell("success", `
       <span class="free-trial-success-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" focusable="false"><path d="m6.8 12.4 3.4 3.4 7-7.6" /></svg>
+        ${renderUiIcon("check")}
       </span>
       <h2 id="trial-modal-title">Prueba solicitada</h2>
       <p class="free-trial-lead">Hemos recibido tu solicitud. Revisaremos tu ficha y activaremos la prueba gratuita de 1 reseña.</p>
@@ -1716,7 +1719,7 @@ const initCart = () => {
     accountModal.innerHTML = `
       <div class="cart-account-modal__glow" aria-hidden="true"></div>
       <button class="cart-account-modal__close" type="button" aria-label="Cerrar" data-account-modal-close>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        ${renderUiIcon("close")}
       </button>
       <div class="cart-account-modal__content">
         <p class="cart-account-modal__eyebrow">CUENTA NECESARIA</p>
@@ -1813,10 +1816,10 @@ const initCart = () => {
     return total + (Number(catalogItem?.unit_price_cents) || 0) * (item.quantity || 1);
   }, 0);
   const packVisuals = {
-    ambar: { image: "assets/icons/packs/ambar.webp", color: "#f59e0b", label: "Ámbar" },
-    amatista: { image: "assets/icons/packs/amatista.webp", color: "#a855f7", label: "Amatista" },
-    diamante: { image: "assets/icons/packs/diamante.webp", color: "#58a6ff", label: "Diamante" },
-    rubi: { image: "assets/icons/packs/rubi.webp", color: "#fb4d6d", label: "Rubí" },
+    ambar: { image: "assets/icons/packs/ambar.svg", color: "#f59e0b", label: "Ámbar" },
+    amatista: { image: "assets/icons/packs/amatista.svg", color: "#a855f7", label: "Amatista" },
+    diamante: { image: "assets/icons/packs/diamante.svg", color: "#58a6ff", label: "Diamante" },
+    rubi: { image: "assets/icons/packs/rubi.svg", color: "#fb4d6d", label: "Rubí" },
   };
 
   const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({
@@ -1830,7 +1833,7 @@ const initCart = () => {
   const getPackVisual = (item) => {
     const catalogItem = getCartCatalogItem(item.slug);
     const visual = packVisuals[item.slug] || {
-      image: "assets/icons/packs/diamante.webp",
+      image: "assets/icons/packs/diamante.svg",
       color: "#58a6ff",
       label: catalogItem?.display_name || "Pack",
     };
@@ -1992,7 +1995,7 @@ const initCart = () => {
     const isDrawerOpen = drawer.classList.contains("is-open");
     if (isDrawerOpen && drawerNotice) {
       window.clearTimeout(noticeTimer);
-      drawerNotice.innerHTML = `<span aria-hidden="true">✓</span><strong>${escapeHtml(message)}</strong>`;
+      drawerNotice.innerHTML = `<span aria-hidden="true">${renderUiIcon("check")}</span><strong>${escapeHtml(message)}</strong>`;
       drawerNotice.hidden = false;
       requestAnimationFrame(() => drawerNotice.classList.add("is-visible"));
       noticeTimer = window.setTimeout(() => {
@@ -2006,7 +2009,7 @@ const initCart = () => {
 
     if (!toast) return;
     window.clearTimeout(toastTimer);
-    toast.innerHTML = `<span aria-hidden="true">✓</span><strong>${escapeHtml(message)}</strong>`;
+    toast.innerHTML = `<span aria-hidden="true">${renderUiIcon("check")}</span><strong>${escapeHtml(message)}</strong>`;
     toast.hidden = false;
     requestAnimationFrame(() => toast.classList.add("is-visible"));
     toastTimer = window.setTimeout(() => {
@@ -2278,7 +2281,7 @@ const initCheckout = () => {
   const formatCents = (cents) => formatCartPrice((Number(cents) || 0) / 100);
   const packIcon = (item) => {
     const safeId = ["ambar", "amatista", "diamante", "rubi"].includes(item.slug) ? item.slug : "diamante";
-    return sitePath(`assets/icons/packs/${safeId}.webp`);
+    return sitePath(`assets/icons/packs/${safeId}.svg`);
   };
 
   const setStatus = (type, message) => {
@@ -2977,7 +2980,7 @@ const initPersonalizacionPersisted = () => {
   const packIcon = (item) => {
     const id = item.pack_slug || "";
     const safeId = ["ambar", "amatista", "diamante", "rubi"].includes(id) ? id : "diamante";
-    return sitePath(`assets/icons/packs/${safeId}.webp`);
+    return sitePath(`assets/icons/packs/${safeId}.svg`);
   };
 
   const setSubmitLoading = (submit, isLoading) => {
@@ -3213,7 +3216,7 @@ const initPersonalizacionPersisted = () => {
               <div class="review-photo-uploader" data-media-dropzone="${review.id}" data-media-kind="image">
                 <div class="review-photo-uploader__head">
                   <span class="review-photo-uploader__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" focusable="false"><path d="M4.75 7.25a2.5 2.5 0 0 1 2.5-2.5h9.5a2.5 2.5 0 0 1 2.5 2.5v9.5a2.5 2.5 0 0 1-2.5 2.5h-9.5a2.5 2.5 0 0 1-2.5-2.5z" /><path d="m7.25 16.25 3.25-3.15a1.25 1.25 0 0 1 1.7-.02l2.02 1.87" /><path d="m13.35 14.15 1.05-1.05a1.25 1.25 0 0 1 1.76 0l2.65 2.65" /><path d="M8.65 8.7h.01" /></svg>
+                    ${renderUiIcon("photo")}
                   </span>
                   <div>
                     <strong>Imágenes</strong>
@@ -3228,7 +3231,7 @@ const initPersonalizacionPersisted = () => {
               <div class="review-photo-uploader" data-media-dropzone="${review.id}" data-media-kind="video">
                 <div class="review-photo-uploader__head">
                   <span class="review-photo-uploader__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" focusable="false"><path d="m8 5 11 7-11 7z" /><path d="M5 5h.01M5 19h.01" /></svg>
+                    ${renderUiIcon("play")}
                   </span>
                   <div>
                     <strong>Vídeo</strong>
@@ -3758,7 +3761,7 @@ const initWhatsappFloat = () => {
       </div>
       <a href="${sitePath("panel.html#panel-support")}">Ir al soporte</a>
       <a class="help-float-card__whatsapp" href="${originalWhatsappHref}" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 4a12 12 0 0 0-10.2 18.3L4.3 28l5.8-1.5A12 12 0 1 0 16 4Zm0 21.8c-1.8 0-3.5-.5-5-1.3l-.4-.2-3.4.9.9-3.3-.2-.4A9.8 9.8 0 1 1 16 25.8Zm5.4-7.3c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.2l-.9 1.1c-.2.2-.3.2-.6.1-1.7-.7-3.2-2-4.1-3.6-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-.9-2.1c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.5 1.1 2.9 1.2 3.1.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.1-1.4-.1-.1-.3-.2-.6-.3Z"/></svg>
+        ${renderUiIcon("whatsapp")}
         <span>WhatsApp</span>
       </a>
     `;
@@ -3782,10 +3785,7 @@ const initWhatsappFloat = () => {
     const icon = button.querySelector(".whatsapp-float__icon");
     if (icon) {
       icon.innerHTML = `
-        <svg viewBox="0 0 24 24" fill="none" role="img" aria-hidden="true" focusable="false">
-          <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.8 8.8 0 0 1-3.8-.9L3 20.6l1.7-4.8A8 8 0 0 1 3.8 12 8.4 8.4 0 0 1 12.2 3.6 8.5 8.5 0 0 1 21 11.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-          <path d="M8.4 10.4h7.2M8.4 13.6h4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-        </svg>
+        ${renderUiIcon("reviews")}
       `;
     }
   };
@@ -4091,7 +4091,7 @@ const initAccountSessionNav = () => {
       <button class="account-menu__trigger" type="button" aria-label="Abrir menú de cuenta" aria-haspopup="menu" aria-expanded="false" aria-controls="${menuId}">
         <span class="account-menu__avatar" data-account-initial>C</span>
         <span class="account-menu__chevron" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false"><path d="m7 10 5 5 5-5" /></svg>
+          ${renderUiIcon("chevron")}
         </span>
       </button>
       <div class="account-menu__panel" id="${menuId}" role="menu" hidden>

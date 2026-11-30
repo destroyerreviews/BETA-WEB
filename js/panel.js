@@ -485,7 +485,7 @@
         <section class="panel-trial-result" aria-labelledby="panel-trial-review-title">
           <div class="panel-trial-result__header">
             <span>Resultado final</span>
-            <span class="panel-trial-stars" role="img" aria-label="5 de 5 estrellas"><span aria-hidden="true">★★★★★</span></span>
+            <span class="panel-trial-stars" role="img" aria-label="5 de 5 estrellas"><span aria-hidden="true"><svg width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#rating-star"/></svg><svg width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#rating-star"/></svg><svg width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#rating-star"/></svg><svg width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#rating-star"/></svg><svg width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#rating-star"/></svg></span></span>
           </div>
           <h3 id="panel-trial-review-title">Texto de la reseña gratuita</h3>
           <p>${escapeHtml(completedReviewText)}</p>
@@ -618,8 +618,10 @@
 
   const appendSupportState = (container, { icon, title, body, actionLabel = "", action = "" }) => {
     const empty = createNode("div", "panel-support-state");
-    empty.appendChild(createNode("span", "panel-support-state__icon", icon));
-    empty.lastElementChild.setAttribute("aria-hidden", "true");
+    const mark = createNode("span", "panel-support-state__icon");
+    mark.setAttribute("aria-hidden", "true");
+    mark.innerHTML = `<svg width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#${icon}"/></svg>`;
+    empty.appendChild(mark);
     empty.appendChild(createNode("h3", "", title));
     empty.appendChild(createNode("p", "", body));
     if (actionLabel && action) {
@@ -638,7 +640,7 @@
 
     if (state.supportError) {
       appendSupportState(supportListNode, {
-        icon: "!",
+        icon: "warning",
         title: "No pudimos cargar el soporte",
         body: state.supportError,
         actionLabel: "Reintentar",
@@ -657,7 +659,7 @@
 
     if (!state.supportThreads.length) {
       appendSupportState(supportListNode, {
-        icon: "+",
+        icon: "add",
         title: "Aún no hay conversaciones",
         body: "Crea una conversación para consultar una duda general o sobre uno de tus pedidos.",
         actionLabel: "Nueva conversación",
@@ -710,7 +712,7 @@
 
     if (!state.activeSupportThreadId) {
       appendSupportState(supportDetailNode, {
-        icon: "?",
+        icon: "help",
         title: "Selecciona una conversación",
         body: "Abre un hilo para consultar los mensajes o crea una conversación nueva.",
       });
@@ -719,7 +721,7 @@
 
     if (state.supportDetailLoading) {
       appendSupportState(supportDetailNode, {
-        icon: "…",
+        icon: "more",
         title: "Cargando conversación",
         body: "Estamos recuperando los mensajes más recientes.",
       });
@@ -728,7 +730,7 @@
 
     if (state.supportDetailError) {
       appendSupportState(supportDetailNode, {
-        icon: "!",
+        icon: "warning",
         title: "No pudimos abrir la conversación",
         body: state.supportDetailError,
         actionLabel: "Reintentar",
@@ -770,7 +772,7 @@
 
     if (!state.supportMessages.length) {
       appendSupportState(messages, {
-        icon: "?",
+        icon: "help",
         title: "Sin mensajes disponibles",
         body: "Actualiza la conversación para volver a intentarlo.",
       });
@@ -1246,7 +1248,7 @@
         ${googleMapsUrl ? `
           <a class="panel-maps-link" href="${escapeHtml(googleMapsUrl)}" target="_blank" rel="noopener noreferrer">
             <span>Ver perfil en Google Maps</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 5h5v5M19 5l-8 8M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" /></svg>
+            <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#external"/></svg>
           </a>
         ` : `<p class="panel-maps-unavailable">Enlace de Google Maps no disponible.</p>`}
         <div class="panel-order-note-block">

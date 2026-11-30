@@ -438,10 +438,7 @@
     .find((button) => button.dataset.reviewMediaOpen === reviewId) || null;
 
   const copyIconMarkup = `
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="8" y="8" width="11" height="11" rx="2"></rect>
-      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>
-    </svg>
+    <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#copy"/></svg>
   `;
 
   const isWithinDays = (value, days) => {
@@ -1101,7 +1098,7 @@
     const rating = Number(review?.rating);
     const hasRating = Number.isInteger(rating) && rating >= 1 && rating <= 5;
     if (!hasRating) return "";
-    const stars = Array.from({ length: 5 }, (_, index) => `<span class="${index < rating ? "is-filled" : ""}">★</span>`).join("");
+    const stars = Array.from({ length: 5 }, (_, index) => `<span class="${index < rating ? "is-filled" : ""}"><svg width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#rating-star"/></svg></span>`).join("");
     return `
       <div class="admin-review-stars-display${compact ? " admin-review-stars-display--compact" : ""}" aria-label="${rating} de 5 estrellas">
         <span class="admin-review-stars" aria-hidden="true">${stars}</span>
@@ -1284,7 +1281,7 @@
       reviewsList.innerHTML = `
         <div class="admin-reviews-empty">
           <span class="admin-reviews-empty__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h4"></path></svg>
+            <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#reviews"/></svg>
           </span>
           <h4>Todavía no hay reseñas</h4>
           <p>Las reseñas asociadas a pedidos aparecerán aquí.</p>
@@ -1415,7 +1412,7 @@
       freeTrialsList.innerHTML = `
         <div class="admin-free-trials-empty">
           <span class="admin-free-trials-empty__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"></path></svg>
+            <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#trial"/></svg>
           </span>
           <h4>Todavía no hay solicitudes de prueba gratuita.</h4>
           <p>Las nuevas solicitudes recibidas desde la web aparecerán aquí.</p>
@@ -1567,7 +1564,7 @@
     if (adminState.clientsListError && !clients.length) {
       clientsList.innerHTML = `
         <div class="admin-clients-empty">
-          <span class="admin-client-avatar" aria-hidden="true">!</span>
+          <span class="admin-client-avatar" aria-hidden="true"><svg width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#warning"/></svg></span>
           <h4>No se pudo cargar Clientes</h4>
           <p>${escapeHtml(adminState.clientsListError)}</p>
           <button class="admin-row-button" type="button" data-admin-clients-retry>Reintentar</button>
@@ -1759,7 +1756,7 @@
       if (request !== adminState.clientsDetailRequest || userId !== adminState.activeClientUserId) return;
       adminState.clientsDetailError = getCustomerErrorMessage(error, "No se pudo cargar el detalle del cliente.");
       clientDialogBody.setAttribute("aria-busy", "false");
-      clientDialogBody.innerHTML = `<div class="admin-client-detail-state"><span class="admin-client-avatar" aria-hidden="true">!</span><h3>Detalle no disponible</h3><p>${escapeHtml(adminState.clientsDetailError)}</p><button class="admin-row-button" type="button" data-admin-client-detail-retry>Reintentar</button></div>`;
+      clientDialogBody.innerHTML = `<div class="admin-client-detail-state"><span class="admin-client-avatar" aria-hidden="true"><svg width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#warning"/></svg></span><h3>Detalle no disponible</h3><p>${escapeHtml(adminState.clientsDetailError)}</p><button class="admin-row-button" type="button" data-admin-client-detail-retry>Reintentar</button></div>`;
       if (clientDialogStatus) clientDialogStatus.textContent = "No se pudo completar la consulta.";
       console.error("No se pudo cargar el detalle del cliente.", error);
     } finally {
@@ -1819,7 +1816,7 @@
     if (!visibleAlerts.length) {
       attentionNode.innerHTML = `
         <div class="admin-calm-state">
-          <span class="admin-status-icon" aria-hidden="true">✓</span>
+          <span class="admin-status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#check"/></svg></span>
           <div><strong>Todo bajo control</strong><p>No hay acciones urgentes ahora mismo.</p></div>
         </div>
       `;
@@ -1854,7 +1851,7 @@
       </div>
       <button class="admin-summary-shortcut__button" type="button" data-admin-go-orders>
         Ir a Pedidos
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#next"/></svg>
       </button>
     `;
   };
@@ -1913,7 +1910,7 @@
     if (!adminState.viewOrders.length) {
       ordersList.innerHTML = `
         <div class="admin-orders-empty">
-          <span class="admin-status-icon" aria-hidden="true">✓</span>
+          <span class="admin-status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#check"/></svg></span>
           <h4>No hay pedidos todavía</h4>
           <p>Los nuevos pedidos aparecerán aquí cuando se creen.</p>
         </div>
@@ -2068,7 +2065,7 @@
       `;
     }
 
-    const stars = Array.from({ length: 5 }, (_, index) => `<span class="${index < rating ? "is-filled" : ""}">★</span>`).join("");
+    const stars = Array.from({ length: 5 }, (_, index) => `<span class="${index < rating ? "is-filled" : ""}"><svg width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#rating-star"/></svg></span>`).join("");
     return `
       <div class="admin-review-rating" aria-label="${rating} de 5 estrellas">
         <span class="admin-review-stars" aria-hidden="true">${stars}</span>
@@ -2080,7 +2077,7 @@
 
   const renderMediaError = (reviewId, message = "No se pudieron generar los enlaces temporales.") => `
     <div class="admin-review-media-state admin-review-media-state--error" role="alert">
-      <span class="admin-review-media-state__icon" aria-hidden="true">!</span>
+      <span class="admin-review-media-state__icon" aria-hidden="true"><svg width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#warning"/></svg></span>
       <div>
         <strong>No se pudo cargar la multimedia</strong>
         <p>${escapeHtml(message)}</p>
@@ -2100,7 +2097,7 @@
       return `
         <article class="admin-media-card is-error">
           <div class="admin-media-preview admin-media-preview--error">
-            <span class="admin-review-media-state__icon" aria-hidden="true">!</span>
+            <span class="admin-review-media-state__icon" aria-hidden="true"><svg width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#warning"/></svg></span>
             <strong>Enlace no disponible</strong>
             <span>Prueba a generar uno nuevo.</span>
           </div>
@@ -2117,7 +2114,7 @@
       ? `<button class="admin-media-image-trigger" type="button" data-image-lightbox-open="${escapeHtml(media.id)}" data-review-id="${escapeHtml(reviewId)}" aria-label="Ver imagen en grande: ${escapeHtml(fileName)}">
           <img src="${escapeHtml(item.signedUrl)}" alt="Vista previa de ${escapeHtml(fileName)}" loading="lazy" data-review-media-asset="${escapeHtml(media.id)}" />
           <span class="admin-media-image-trigger__overlay" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5" /></svg>
+            <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#expand"/></svg>
             Ver imagen
           </span>
         </button>`
@@ -2134,7 +2131,7 @@
           <span>${escapeHtml(metadata.join(" · "))}</span>
         </div>
         <button class="admin-media-download-button" type="button" data-review-media-download="${escapeHtml(media.id)}" data-review-id="${escapeHtml(reviewId)}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" /></svg>
+          <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#download"/></svg>
           <span>Descargar</span>
         </button>
       </article>
@@ -2483,7 +2480,7 @@
               ${videoCount ? `<span>${pluralize(videoCount, "vídeo", "vídeos")}</span>` : ""}
             </div>
             <button class="admin-review-media-button" type="button" data-review-media-open="${escapeHtml(review.id)}" aria-expanded="false" aria-controls="${escapeHtml(mediaDomId(review.id))}">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM8 10h.01M4 15l4-4 4 4 2-2 6 5" /></svg>
+              <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#photo"/></svg>
               <span>Ver multimedia</span>
             </button>
           </div>
@@ -2514,7 +2511,7 @@
           ${renderReviewMediaChips(review)}
         </div>
         <button class="admin-review-media-button admin-review-media-button--detail" type="button" data-review-media-open="${escapeHtml(review.id)}" aria-expanded="false" aria-controls="${escapeHtml(mediaDomId(review.id))}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM8 10h.01M4 15l4-4 4 4 2-2 6 5"></path></svg>
+          <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#photo"/></svg>
           <span>Ver multimedia</span>
         </button>
         <div class="admin-review-media-panel" id="${escapeHtml(mediaDomId(review.id))}" data-review-media-panel="${escapeHtml(review.id)}" data-state="idle" hidden></div>
@@ -3590,9 +3587,10 @@
     }
   };
 
-  const appendSupportState = (container, { icon = "?", title, body, retry = "" }) => {
+  const appendSupportState = (container, { icon = "help", title, body, retry = "" }) => {
     const state = createNode("div", "admin-support-state");
-    const mark = createNode("span", "admin-support-state__icon", icon);
+    const mark = createNode("span", "admin-support-state__icon");
+    mark.innerHTML = `<svg width="1em" height="1em" aria-hidden="true" focusable="false"><use href="assets/icons/ui.svg#${icon}"/></svg>`;
     mark.setAttribute("aria-hidden", "true");
     state.append(mark, createNode("h4", "", title), createNode("p", "", body));
     if (retry) {
@@ -3627,7 +3625,7 @@
 
     if (adminState.supportOverviewError && !adminState.supportOverview) {
       appendSupportState(supportOverview, {
-        icon: "!",
+        icon: "warning",
         title: "No se pudo cargar el resumen",
         body: adminState.supportOverviewError,
         retry: "overview",
@@ -3685,7 +3683,7 @@
 
     if (adminState.supportListError) {
       appendSupportState(supportList, {
-        icon: "!",
+        icon: "warning",
         title: "No se pudieron cargar las conversaciones",
         body: adminState.supportListError,
         retry: "list",
@@ -3696,7 +3694,7 @@
     if (!adminState.supportThreads.length) {
       const hasFilters = Boolean(adminState.supportFilters.status || adminState.supportFilters.search.trim());
       appendSupportState(supportList, {
-        icon: hasFilters ? "?" : "✓",
+        icon: hasFilters ? "help" : "check",
         title: hasFilters ? "No hay resultados" : "No hay conversaciones todavía",
         body: hasFilters
           ? "Prueba otro estado o término de búsqueda."
@@ -3757,7 +3755,7 @@
 
     if (adminState.supportMessagesLoading) {
       appendSupportState(supportDetail, {
-        icon: "…",
+        icon: "more",
         title: "Cargando conversación",
         body: "Estamos recuperando los mensajes más recientes.",
       });
@@ -3766,7 +3764,7 @@
 
     if (adminState.supportDetailError) {
       appendSupportState(supportDetail, {
-        icon: "!",
+        icon: "warning",
         title: "No se pudo abrir la conversación",
         body: adminState.supportDetailError,
         retry: "messages",
