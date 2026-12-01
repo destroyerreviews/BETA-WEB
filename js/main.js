@@ -180,7 +180,7 @@ const initLenis = () => {
 
   window.addEventListener("wheel", requestLenisFrame, { passive: true });
   window.addEventListener("touchmove", requestLenisFrame, { passive: true });
-  window.addEventListener("keydown", requestLenisFrame);
+  // Keyboard scrolling is native and already dispatches scroll events.
 
   requestLenisFrame();
 };
@@ -838,6 +838,7 @@ const initHeroRotatingWord = () => {
   const exitDuration = 260;
   const enterDuration = 460;
   const holdDuration = 2300;
+  let wordVisible = true;
   let index = 0;
   let rotationTimer = null;
   let phaseTimer = null;
@@ -900,12 +901,12 @@ const initHeroRotatingWord = () => {
 
   const scheduleRotation = () => {
     window.clearTimeout(rotationTimer);
-    if (reducedMotionQuery.matches || document.hidden) return;
+    if (!wordVisible || reducedMotionQuery.matches || document.hidden) return;
     rotationTimer = window.setTimeout(rotateWord, holdDuration);
   };
 
   function rotateWord() {
-    if (reducedMotionQuery.matches || document.hidden) {
+    if (!wordVisible || reducedMotionQuery.matches || document.hidden) {
       clearRotation();
       return;
     }
@@ -946,6 +947,14 @@ const initHeroRotatingWord = () => {
     if (!reducedMotionQuery.matches) scheduleRotation();
   };
 
+  if (typeof IntersectionObserver !== "undefined") {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (wordVisible === entry.isIntersecting) return;
+      wordVisible = entry.isIntersecting;
+      handleVisibilityChange();
+    }, { rootMargin: "100px 0px" });
+    observer.observe(wordShell || word);
+  }
   document.addEventListener("visibilitychange", handleVisibilityChange);
   if (typeof reducedMotionQuery.addEventListener === "function") {
     reducedMotionQuery.addEventListener("change", handleMotionPreferenceChange);
@@ -1153,7 +1162,7 @@ const initSocialMetrics = () => {
 };
 
 const initMicroInteractions = () => {
-  document.querySelectorAll(".hover-glow").forEach((card) => {
+  document.querySelectorAll(".hover-glow:not(.price-card)").forEach((card) => {
     if (!canRunPointerEffects()) return;
     let glowFrame = null;
     let pointerX = 0;
@@ -1257,39 +1266,37 @@ const initMicroInteractions = () => {
 };
 
 const initAnimationVisibility = () => {
+  if (typeof IntersectionObserver === "undefined") return;
+  const promo = document.querySelector(".promo-bar");
+  if (promo) {
+    // Let its exit transition finish before pausing the moving highlight.
+    new IntersectionObserver(([entry]) => {
+      promo.classList.toggle("is-animation-paused", entry.intersectionRatio === 0);
+    }, { threshold: [0, 0.001] }).observe(promo);
+  }
   const pauseGroups = [
     { roots: document.querySelectorAll(".hero"), targets: ".reputation-phone, .map-pin, .map-dot, .phone-stars i, .chart-line, .map-route, .phone-notification, .phone-app-nav span, .button-primary" },
+    { roots: document.querySelectorAll(".layers-visual, .method-pill, .blog-search"), targets: "" },
     { roots: document.querySelectorAll(".testimonial-marquee"), targets: ".testimonial-track" },
     { roots: document.querySelectorAll(".signal-strip"), targets: ".signal-track" },
     { roots: document.querySelectorAll(".pricing-section"), targets: ".pricing-sparkles span, .badge-gem, .pack-gem" },
   ];
 
-  pauseGroups.forEach(({ roots, targets }) => {
-    roots.forEach((root) => root.querySelectorAll(targets).forEach((target) => target.classList.add("is-paused")));
-  });
+  const targetsByRoot = new Map();
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const paused = !entry.isIntersecting;
+      entry.target.classList.toggle("is-animation-paused", paused);
+      targetsByRoot.get(entry.target).forEach(target => target.classList.toggle("is-paused", paused));
+    }
+  }, { rootMargin: "180px 0px" });
 
-  if (typeof IntersectionObserver === "undefined") {
-    pauseGroups.forEach(({ roots, targets }) => {
-      roots.forEach((root) => root.querySelectorAll(targets).forEach((target) => target.classList.remove("is-paused")));
-    });
-    return;
+  for (const { roots, targets } of pauseGroups) {
+    for (const root of roots) {
+      targetsByRoot.set(root, targets ? root.querySelectorAll(targets) : []);
+      observer.observe(root);
+    }
   }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        const group = pauseGroups.find(({ roots }) => [...roots].includes(entry.target));
-        if (!group) return;
-        entry.target
-          .querySelectorAll(group.targets)
-          .forEach((target) => target.classList.toggle("is-paused", !entry.isIntersecting || document.hidden));
-        entry.target.classList.toggle("is-animation-paused", !entry.isIntersecting || document.hidden);
-      });
-    },
-    { rootMargin: "180px 0px" }
-  );
-
-  pauseGroups.forEach(({ roots }) => roots.forEach((root) => observer.observe(root)));
 };
 
 const initTestimonialMarqueeSpeed = () => {
@@ -4350,6 +4357,7 @@ const initPerfDebug = () => {
 
 const init = () => {
   const hasHomeContent = Boolean(document.querySelector(".hero"));
+  document.body.classList.toggle("is-page-hidden", document.hidden);
 
   animateLoader();
   initNavigation();
@@ -4365,13 +4373,13 @@ const init = () => {
     initCounters();
     initSocialMetrics();
     initMicroInteractions();
-    initAnimationVisibility();
     initTestimonialMarqueeSpeed();
     initMotionVisibility();
     initPlanSwitch();
     initPricingReveal();
     initProcessTimeline();
   }
+  initAnimationVisibility();
   initAuthForms();
   initAccountSessionNav();
   initWhatsappFloat();

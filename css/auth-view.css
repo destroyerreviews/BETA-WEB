@@ -146,10 +146,60 @@
 #account-view input:is(:autofill, :-webkit-autofill) { box-shadow: inset 0 0 0 64px var(--input) !important; -webkit-text-fill-color: var(--white); caret-color: #fff; }
 #account-view .auth-error { min-height: 1lh; margin: 0; line-height: 1.35; color: #ffafbd; font-size: 12px; font-weight: 500; }
 #account-view .auth-field--password .auth-error, #account-view .auth-field--confirm .auth-error { min-height: 2lh; }
-#account-view .auth-check { min-height: 32px; margin: 0; }
-#account-view .auth-check-box { background: var(--input); border-color: #697891; box-shadow: none; }
-#account-view .auth-check-box::before { content: none; }
-#account-view .auth-check input:checked + .auth-check-box { background: var(--blue); border-color: #87a6ff; }
+#account-view .auth-check {
+  min-height: 40px;
+  margin: 0;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+#account-view .auth-check-box {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border: 1px solid #697487;
+  border-radius: 6px;
+  background: var(--input);
+  color: white;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+  transform: none;
+  transition: background-color 140ms, border-color 140ms;
+}
+#account-view .auth-check-box::before,
+#account-view .auth-check-box::after { content: none; }
+#account-view .auth-check-box svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+#account-view .auth-check input:checked + .auth-check-box {
+  background: var(--blue);
+  border-color: #6381ff;
+}
+#account-view .auth-check input:checked + .auth-check-box svg { opacity: 1; }
+@media (hover: hover) {
+  #account-view .auth-check:hover input:enabled + .auth-check-box { border-color: var(--accent); background: #141d35; }
+  #account-view .auth-check:hover input:enabled:checked + .auth-check-box { background: #245bff; }
+}
+#account-view .auth-check.is-invalid input:enabled + .auth-check-box,
+#account-view .auth-check input[aria-invalid="true"]:enabled + .auth-check-box { border-color: #f793a7; }
+#account-view .auth-check input:focus-visible + .auth-check-box { outline: 2px solid var(--accent); outline-offset: 3px; }
+#account-view .auth-check:has(input:disabled) { cursor: default; color: var(--muted); }
+#account-view .auth-check input:disabled + .auth-check-box { background: #20232c; border-color: #515765; color: #b7bfce; }
+@media (forced-colors: active) {
+  #account-view .auth-check-box { forced-color-adjust: none; background: Canvas; border-color: ButtonText; }
+  #account-view .auth-check input:checked + .auth-check-box { background: Highlight; border-color: Highlight; color: HighlightText; }
+  #account-view .auth-check input:focus-visible + .auth-check-box { outline-color: Highlight; }
+  #account-view .auth-check input:disabled + .auth-check-box { background: Canvas; border-color: GrayText; color: GrayText; }
+}
 #account-view .auth-submit {
   min-height: 48px;
   margin-top: 8px;

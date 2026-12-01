@@ -11,8 +11,8 @@
     <title>Iniciar sesión | Destroyer Reviews</title>
     <meta name="theme-color" content="#030303" />
     <link rel="icon" type="image/png" href="assets/brand/favicon.png" />
-    <link rel="stylesheet" href="css/styles.css?v=cart-ui-1" />
-    <link rel="stylesheet" href="css/auth-view.css?v=2" />
+    <link rel="stylesheet" href="css/styles.css?v=runtime-1" />
+    <link rel="stylesheet" href="css/auth-view.css?v=3" />
   </head>
   <body class="auth-page auth-page--login">
     <div class="cursor-aura" aria-hidden="true" data-cursor-aura></div>
@@ -169,7 +169,9 @@
 
             <label class="auth-check">
               <input name="remember" type="checkbox" />
-              <span class="auth-check-box" aria-hidden="true"></span>
+              <span class="auth-check-box" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="m3 8 3.25 3.25L13 4.75" /></svg>
+              </span>
               <span>Recordarme</span>
             </label>
 
@@ -189,6 +191,6 @@
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="js/supabase-config.js"></script>
     <script defer src="js/auth.js"></script>
-    <script defer src="js/main.js?v=auth-view-1"></script>
+    <script defer src="js/main.js?v=runtime-1"></script>
   </body>
 </html>
