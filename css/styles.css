@@ -12443,6 +12443,20 @@ body.cart-is-open .whatsapp-float {
   animation-play-state: paused;
 }
 
+/* Pseudo-elements have their own animation timelines. Pausing their
+   parent alone leaves them sampling and invalidating styles offscreen. */
+.hero.is-animation-paused .hero-phone-wrap::before,
+.hero.is-animation-paused .phone-bell::after,
+.hero.is-animation-paused .map-pin-main::before,
+.layers-visual.is-animation-paused .trust-layer,
+.method-pill.is-animation-paused::before,
+.blog-search.is-animation-paused::before,
+.blog-search.is-animation-paused svg,
+.star-field-card.is-animation-paused::before,
+.promo-bar.is-animation-paused::before {
+  animation-play-state: paused;
+}
+
 body.is-page-hidden *,
 body.is-page-hidden *::before,
 body.is-page-hidden *::after {
