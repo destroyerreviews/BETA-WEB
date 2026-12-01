@@ -18,7 +18,7 @@
     <meta name="twitter:description" content="Recursos y guías para mejorar la reputación local de tu negocio, cuidar tu ficha de Google Maps y generar más confianza antes del primer contacto." />
     <meta name="theme-color" content="#030303" />
     <link rel="icon" type="image/png" href="../assets/brand/favicon.png" />
-    <link rel="stylesheet" href="../css/styles.css?v=runtime-1" />
+    <link rel="stylesheet" href="../css/styles.css?v=runtime-2" />
     <style>
       .blogs-page {
         background: #030303;
@@ -163,7 +163,6 @@
           radial-gradient(circle at 52% 54%, rgba(37, 99, 235, 0.16), transparent 62%);
         filter: blur(58px);
         opacity: 0.78;
-        animation: starGlowBreath 7.8s ease-in-out infinite;
       }
 
       .star-field-card::after {
@@ -187,19 +186,6 @@
         height: 100%;
         display: block;
         pointer-events: none;
-      }
-
-      @keyframes starGlowBreath {
-        0%,
-        100% {
-          opacity: 0.66;
-          transform: scale(0.96);
-        }
-
-        50% {
-          opacity: 1;
-          transform: scale(1.04);
-        }
       }
 
       .blogs-section {
@@ -230,7 +216,6 @@
         opacity: 0.48;
         pointer-events: none;
         transform: translateY(-50%) scale(0.96);
-        animation: searchIconBreath 3.8s ease-in-out infinite;
         transition:
           opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
           transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -267,7 +252,6 @@
         transform: translateY(-50%);
         pointer-events: none;
         filter: drop-shadow(0 0 0 rgba(37, 99, 235, 0));
-        animation: searchLensIdle 4.6s ease-in-out infinite;
         transition:
           color 260ms ease,
           opacity 260ms ease,
@@ -340,32 +324,6 @@
 
       .blog-search:focus-within input::placeholder {
         color: rgba(235, 241, 255, 0.62);
-      }
-
-      @keyframes searchLensIdle {
-        0%,
-        100% {
-          opacity: 0.78;
-          transform: translateY(-50%);
-        }
-
-        50% {
-          opacity: 1;
-          transform: translateY(calc(-50% - 1px));
-        }
-      }
-
-      @keyframes searchIconBreath {
-        0%,
-        100% {
-          opacity: 0.32;
-          transform: translateY(-50%) scale(0.92);
-        }
-
-        50% {
-          opacity: 0.62;
-          transform: translateY(-50%) scale(1.04);
-        }
       }
 
       .blog-filters {
@@ -1257,7 +1215,7 @@
     </footer>
 
     <script defer src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
-    <script defer src="../js/main.js?v=runtime-1"></script>
+    <script defer src="../js/main.js?v=runtime-2"></script>
     <script src="../js/blog-posts.js"></script>
     <script>
       const blogs = window.blogPosts || [];
@@ -1275,7 +1233,7 @@
 
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
         const pointer = { x: -9999, y: -9999, active: false };
         const particles = [];
         let width = 0;
@@ -1285,6 +1243,11 @@
         let frame = 0;
         let hoverAmount = 0;
         let rafId = null;
+        let settleUntil = 0;
+        let drawTimer = null;
+        let sizeDirty = true;
+        let lastDraw = -Infinity;
+        let inView = typeof IntersectionObserver === "undefined";
 
         const starPolygon = (cx, cy, outer, inner) => {
           const points = [];
@@ -1390,10 +1353,14 @@
 
         const resize = () => {
           const rect = field.getBoundingClientRect();
-          width = Math.max(260, rect.width);
-          height = Math.max(300, rect.height);
+          const nextWidth = Math.max(260, rect.width);
+          const nextHeight = Math.max(300, rect.height);
+          const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (width === nextWidth && height === nextHeight && dpr === nextDpr) return;
+          width = nextWidth;
+          height = nextHeight;
           safeArea = Math.max(76, Math.min(width, height) * 0.22);
-          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          dpr = nextDpr;
           canvas.width = Math.floor((width + safeArea * 2) * dpr);
           canvas.height = Math.floor((height + safeArea * 2) * dpr);
           canvas.style.left = `${-safeArea}px`;
@@ -1404,7 +1371,35 @@
           buildParticles();
         };
 
-        const draw = () => {
+        // The canvas retains its bitmap at rest. Only resize and interaction
+        // invalidate it; the short settling period keeps the spring response.
+        function requestDraw() {
+          if (!inView || document.hidden || rafId !== null || drawTimer !== null) return;
+          const delay = 1000 / 30 - (performance.now() - lastDraw);
+          if (delay > 1) {
+            drawTimer = setTimeout(() => {
+              drawTimer = null;
+              requestDraw();
+            }, delay);
+          } else {
+            rafId = requestAnimationFrame(draw);
+          }
+        }
+
+        function draw(time) {
+          rafId = null;
+          if (!inView || document.hidden) return;
+          if (sizeDirty) {
+            resize();
+            sizeDirty = false;
+          }
+          if (pointer.active) {
+            const rect = field.getBoundingClientRect();
+            pointer.x = pointer.clientX - rect.left;
+            pointer.y = pointer.clientY - rect.top;
+          }
+          lastDraw = time;
+          const reduceMotion = motionPreference.matches;
           frame += 1;
           hoverAmount += ((pointer.active ? 1 : 0) - hoverAmount) * 0.075;
           ctx.clearRect(-safeArea, -safeArea, width + safeArea * 2, height + safeArea * 2);
@@ -1476,29 +1471,37 @@
           });
 
           ctx.shadowBlur = 0;
-          rafId = window.requestAnimationFrame(draw);
-        };
+          if (time < settleUntil && !reduceMotion) requestDraw();
+        }
 
+        function settle() {
+          settleUntil = performance.now() + 850;
+          requestDraw();
+        }
         field.addEventListener("pointermove", (event) => {
-          const rect = field.getBoundingClientRect();
-          pointer.x = event.clientX - rect.left;
-          pointer.y = event.clientY - rect.top;
+          if (motionPreference.matches) return;
+          pointer.clientX = event.clientX;
+          pointer.clientY = event.clientY;
           pointer.active = true;
+          settle();
         });
-
         field.addEventListener("pointerleave", () => {
+          if (!pointer.active) return;
           pointer.active = false;
+          settle();
         });
 
-        let inView = typeof IntersectionObserver === "undefined";
         const syncPlayback = () => {
-          const paused = document.hidden || !inView;
-          field.classList.toggle("is-animation-paused", paused);
-          if (paused) {
-            window.cancelAnimationFrame(rafId);
+          if (document.hidden || !inView) {
+            clearTimeout(drawTimer);
+            drawTimer = null;
+            cancelAnimationFrame(rafId);
             rafId = null;
-          } else if (rafId === null) {
-            rafId = window.requestAnimationFrame(draw);
+            pointer.active = false;
+            hoverAmount = 0;
+            settleUntil = 0;
+          } else {
+            requestDraw();
           }
         };
         // Observe the canvas, including the halo outside the card bounds.
@@ -1508,8 +1511,16 @@
             syncPlayback();
           }, { rootMargin: "64px" }).observe(canvas);
         }
-        new ResizeObserver(resize).observe(field);
-        resize();
+        new ResizeObserver(() => {
+          sizeDirty = true;
+          requestDraw();
+        }).observe(field);
+        motionPreference.addEventListener("change", () => {
+          pointer.active = false;
+          hoverAmount = 0;
+          settleUntil = 0;
+          requestDraw();
+        });
         document.addEventListener("visibilitychange", syncPlayback);
         syncPlayback();
       };
