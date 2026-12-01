@@ -833,6 +833,7 @@ const initHeroRotatingWord = () => {
 
   const wordShell = word.closest(".rotating-word-shell");
   const wordMask = word.closest(".rotating-word-mask");
+  const wordFit = word.closest(".rotating-word-fit");
   const words = ["clientes", "confianza", "visibilidad", "autoridad"];
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const exitDuration = 260;
@@ -845,13 +846,15 @@ const initHeroRotatingWord = () => {
   let measurementFrame = null;
 
   const updateUnderline = () => {
-    if (!wordShell || !word) return;
+    if (!wordShell || !wordFit) return;
     const shellRect = wordShell.getBoundingClientRect();
     const wordRect = word.getBoundingClientRect();
     const wordStyle = window.getComputedStyle(word);
     const paddingLeft = Number.parseFloat(wordStyle.paddingLeft) || 0;
     const paddingRight = Number.parseFloat(wordStyle.paddingRight) || 0;
-    wordShell.style.setProperty("--underline-width", `${Math.max(0, wordRect.width - paddingLeft - paddingRight)}px`);
+    const width = Math.max(0, wordRect.width - paddingLeft - paddingRight);
+    const baseWidth = wordFit.getBoundingClientRect().width;
+    wordShell.style.setProperty("--underline-scale", baseWidth ? width / baseWidth : 1);
     wordShell.style.setProperty("--underline-x", `${wordRect.left - shellRect.left + paddingLeft}px`);
   };
 
@@ -1182,35 +1185,6 @@ const initMicroInteractions = () => {
     }, { passive: true });
   });
 
-  document.querySelectorAll(".price-card").forEach((card) => {
-    if (!canRunPointerEffects()) return;
-    let spotlightFrame = null;
-    let pointerX = 0;
-    let pointerY = 0;
-
-    card.addEventListener("pointermove", (event) => {
-      pointerX = event.clientX;
-      pointerY = event.clientY;
-      if (spotlightFrame) return;
-
-      spotlightFrame = requestAnimationFrame(() => {
-        spotlightFrame = null;
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty("--spotlight-x", `${pointerX - rect.left}px`);
-        card.style.setProperty("--spotlight-y", `${pointerY - rect.top}px`);
-      });
-    }, { passive: true });
-
-    card.addEventListener("pointerleave", () => {
-      if (spotlightFrame) {
-        cancelAnimationFrame(spotlightFrame);
-        spotlightFrame = null;
-      }
-      card.style.removeProperty("--spotlight-x");
-      card.style.removeProperty("--spotlight-y");
-    });
-  });
-
   document.querySelectorAll(".magnetic").forEach((button) => {
     if (!canRunPointerEffects()) return;
     let magneticFrame = null;
@@ -1267,19 +1241,11 @@ const initMicroInteractions = () => {
 
 const initAnimationVisibility = () => {
   if (typeof IntersectionObserver === "undefined") return;
-  const promo = document.querySelector(".promo-bar");
-  if (promo) {
-    // Let its exit transition finish before pausing the moving highlight.
-    new IntersectionObserver(([entry]) => {
-      promo.classList.toggle("is-animation-paused", entry.intersectionRatio === 0);
-    }, { threshold: [0, 0.001] }).observe(promo);
-  }
   const pauseGroups = [
-    { roots: document.querySelectorAll(".hero"), targets: ".reputation-phone, .map-pin, .map-dot, .phone-stars i, .chart-line, .map-route, .phone-notification, .phone-app-nav span, .button-primary" },
-    { roots: document.querySelectorAll(".layers-visual, .method-pill, .blog-search"), targets: "" },
+    { roots: document.querySelectorAll(".hero"), targets: ".button-primary" },
     { roots: document.querySelectorAll(".testimonial-marquee"), targets: ".testimonial-track" },
     { roots: document.querySelectorAll(".signal-strip"), targets: ".signal-track" },
-    { roots: document.querySelectorAll(".pricing-section"), targets: ".pricing-sparkles span, .badge-gem, .pack-gem" },
+    { roots: document.querySelectorAll(".pricing-section"), targets: ".badge-gem, .pack-gem" },
   ];
 
   const targetsByRoot = new Map();
@@ -1293,7 +1259,7 @@ const initAnimationVisibility = () => {
 
   for (const { roots, targets } of pauseGroups) {
     for (const root of roots) {
-      targetsByRoot.set(root, targets ? root.querySelectorAll(targets) : []);
+      targetsByRoot.set(root, root.querySelectorAll(targets));
       observer.observe(root);
     }
   }
@@ -4373,13 +4339,13 @@ const init = () => {
     initCounters();
     initSocialMetrics();
     initMicroInteractions();
+    initAnimationVisibility();
     initTestimonialMarqueeSpeed();
     initMotionVisibility();
     initPlanSwitch();
     initPricingReveal();
     initProcessTimeline();
   }
-  initAnimationVisibility();
   initAuthForms();
   initAccountSessionNav();
   initWhatsappFloat();
